@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clip desk</title>
+<style>
+:root{
+  --bg:#f5f4f0;--panel:#fff;--side:#1b1c20;--side-ink:#e9e9ec;--side-mute:#9a9da6;--side-line:#2c2e35;--side-hover:#26282e;
+  --ink:#17181c;--mute:#646873;--line:#e3e1da;--field:#f8f7f3;
+  --accent:#c2410c;--accent-ink:#fff;
+  --ok:#15803d;--okbg:#e6f4ea;--warn:#a16207;--warnbg:#fbf0d2;--bad:#b91c1c;--badbg:#fbe4e2;--info:#1d4ed8;--infobg:#e3ebfd;
+  --review:#6d28d9;--reviewbg:#ede7fb;
+  --r:12px;--sidew:248px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1012;--panel:#191a1e;--side:#141518;--side-ink:#e9e9ec;--side-mute:#8b8e98;--side-line:#25272d;--side-hover:#1e2025;
+  --ink:#ececef;--mute:#9a9da7;--line:#2a2c33;--field:#131417;
+  --accent:#fb923c;--accent-ink:#1a1206;
+  --ok:#4ade80;--okbg:#11301e;--warn:#fbbf24;--warnbg:#38290a;--bad:#f87171;--badbg:#3a1614;--info:#93b4ff;--infobg:#16223d;
+  --review:#c4b5fd;--reviewbg:#2a2145;
+}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:var(--accent)}
+.app{display:grid;grid-template-columns:var(--sidew) minmax(0,1fr);min-height:100%}
+
+/* sidebar */
+.side{background:var(--side);color:var(--side-ink);position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;padding:18px 12px 14px}
+.brand{font-weight:700;font-size:17px;letter-spacing:-.01em;padding:4px 10px 2px}
+.brand small{display:block;font-weight:400;font-size:12px;color:var(--side-mute);margin-top:2px}
+.side h3{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--side-mute);margin:20px 10px 6px}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--side-ink);text-decoration:none;font-size:14px}
+.nav a:hover{background:var(--side-hover)}
+.nav a.on{background:var(--accent);color:var(--accent-ink)}
+.nav a .n{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums;color:var(--side-mute)}
+.nav a.on .n{color:inherit;opacity:.85}
+.nav a .dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--side-mute)}
+.nav svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.side .foot{margin-top:auto;padding:14px 10px 0;font-size:12px;color:var(--side-mute);border-top:1px solid var(--side-line)}
+.side .foot b{color:var(--side-ink);font-weight:600}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#6b7280;vertical-align:1px}
+.live.on{background:#22c55e}
+
+/* main */
+main{min-width:0;padding:26px 30px 70px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:20px}
+.top h1{font-size:25px;letter-spacing:-.02em;margin:0;line-height:1.2}
+.top .sub{color:var(--mute);font-size:14px;margin:0;flex-basis:100%;order:3}
+.top .grow{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:7px 14px;cursor:pointer;font-size:14px;font-weight:500;white-space:nowrap;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:7px}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+.btn.sm{padding:4px 10px;font-size:12.5px;border-radius:7px}
+.btn.ok{background:var(--okbg);color:var(--ok);border-color:transparent}
+.btn.bad{background:var(--badbg);color:var(--bad);border-color:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+kbd{font:600 11px ui-monospace,Menlo,monospace;border:1px solid currentColor;border-radius:4px;padding:0 5px;opacity:.75}
+.search{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:7px 12px;min-width:220px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.panel h2{font-size:16px;margin:0 0 12px}
+.panel + .panel{margin-top:18px}
+.mute{color:var(--mute)}
+.banner{background:var(--infobg);color:var(--ink);border-radius:var(--r);padding:11px 15px;margin-bottom:18px;font-size:14px}
+.banner code{font-size:13px}
+
+/* pills */
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.pill.review{background:var(--reviewbg);color:var(--review)}
+.pill.approved{background:var(--okbg);color:var(--ok)}
+.pill.rejected{background:var(--badbg);color:var(--bad)}
+.pill.posted{background:var(--infobg);color:var(--info)}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}
+.pill.bad{background:var(--badbg);color:var(--bad)}.pill.info{background:var(--infobg);color:var(--info)}
+.pill.plain{background:var(--field);color:var(--mute);border:1px solid var(--line);font-weight:500}
+
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;text-decoration:none;color:inherit;display:block}
+a.tile:hover{border-color:var(--accent)}
+.tile b{display:block;font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tile span{color:var(--mute);font-size:13px}
+
+/* filters */
+.filters{display:flex;flex-wrap:wrap;gap:6px 6px;align-items:center;margin-bottom:16px}
+.filters .lab{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:0 2px 0 10px}
+.filters .lab:first-child{margin-left:0}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* card grid */
+.group{margin:26px 0 12px;display:flex;align-items:baseline;gap:10px}
+.group:first-of-type{margin-top:4px}
+.group h2{font-size:18px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.grid.strip{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:1100px){.grid.strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column}
+.card:hover{border-color:var(--accent)}
+.card .ph{aspect-ratio:9/16;background:#000 center/cover no-repeat;position:relative}
+.card .ph .st{position:absolute;left:8px;top:8px}
+.card .ph .du{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.72);color:#fff;font-size:12px;border-radius:6px;padding:1px 7px;font-variant-numeric:tabular-nums}
+.card .ph .fl{position:absolute;left:8px;bottom:8px;display:flex;gap:4px}
+.card .bd{padding:10px 12px 12px}
+.card .ti{font-weight:600;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card .me{color:var(--mute);font-size:12.5px;margin-top:4px}
+.row{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.row:first-of-type{border-top:0}
+.row img{width:38px;height:68px;object-fit:cover;border-radius:6px;background:#000;flex:none}
+.row .t{font-weight:600;font-size:14px;line-height:1.3}
+.row .m{color:var(--mute);font-size:12.5px}
+.row .grow{flex:1;min-width:0}
+
+/* detail / review */
+.detail{display:grid;grid-template-columns:minmax(220px,300px) minmax(160px,220px) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:1180px){.detail{grid-template-columns:minmax(200px,280px) minmax(0,1fr)}.detail .thumbcol{display:none}}
+.media video,.media img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:var(--r);background:#000;display:block}
+.cap{font-size:12px;color:var(--mute);margin:6px 0 0;display:flex;justify-content:space-between;gap:8px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.drag{font-size:12.5px;border:1px dashed var(--accent);color:var(--accent);border-radius:7px;padding:4px 10px;cursor:grab;user-select:none}
+.field{margin-bottom:14px}
+.flabel{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.flabel span{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.flabel em{font-style:normal;font-weight:400;text-transform:none;letter-spacing:0;margin-left:6px}
+pre.txt{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-size:14px;line-height:1.5;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+.note{background:var(--warnbg);border-radius:8px;padding:8px 12px;margin-bottom:14px;font-size:14px}
+.statusbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.statusbar .grow{flex:1}
+textarea.nt,input.in{width:100%;border:1px solid var(--line);background:var(--field);border-radius:8px;padding:8px 11px}
+textarea.nt{min-height:58px;resize:vertical}
+.links{display:grid;grid-template-columns:92px minmax(0,1fr) 96px;gap:8px;align-items:center}
+.links label{font-size:13px;font-weight:600}
+details{border-top:1px solid var(--line);padding-top:10px;margin-top:6px}
+summary{cursor:pointer;color:var(--mute);font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:6px 12px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:middle;font-variant-numeric:tabular-nums}
+td.num,th.num{text-align:right}
+td a.t{font-weight:600;color:inherit;text-decoration:none}
+td a.t:hover{color:var(--accent)}
+.chk{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.queue{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;flex:1;min-width:120px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.empty{text-align:center;padding:50px 20px;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .15s;z-index:9}
+.toast.on{opacity:1}
+.up{color:var(--ok)}.down{color:var(--bad)}
+
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px;padding:10px 12px}
+  .side h3,.side .foot,.side .secondary{display:none}
+  .nav{display:flex;gap:4px;flex-wrap:wrap}
+  .brand small{display:none}
+  main{padding:18px 16px 60px}
+  .detail{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span id="brand">Clip desk</span><small id="built"></small></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="secondary">
+      <h3>Topics</h3><nav class="nav" id="navTopics"></nav>
+      <h3>Creators</h3><nav class="nav" id="navCreators"></nav>
+    </div>
+    <div class="foot" id="foot"></div>
+  </aside>
+  <main id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="data.js"></script>
+<script src="state.js"></script>
+<script>
+const DATA = (window.CLIPDESK && window.CLIPDESK.shorts) || [];
+const META = (window.CLIPDESK && window.CLIPDESK.meta) || {};
+let STATE = window.CLIPSTATE || {shorts:{}};
+const SERVED = location.protocol.startsWith('http');
+const PLATFORMS = [['youtube','YouTube'],['instagram','Instagram'],['tiktok','TikTok']];
+const STATUS = {review:'Needs review', approved:'Approved', rejected:'Rejected', posted:'Posted'};
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $ = id => document.getElementById(id);
+const bySlug = Object.fromEntries(DATA.map(d => [d.slug, d]));
+const st = slug => (STATE.shorts[slug] ||= {});
+const posts = slug => (st(slug).posts ||= {});
+const hasPost = slug => PLATFORMS.some(([k]) => posts(slug)[k] && posts(slug)[k].url);
+const statusOf = slug => hasPost(slug) ? 'posted' : (st(slug).status || 'review');
+const allOk = d => d.checks.length && d.checks.every(c => c.ok);
+const hasWarn = d => d.checks.some(c => c.warn) || d.flags.length > 0 || !allOk(d);
+const fmt = n => n == null ? '–' : n >= 1e6 ? (n/1e6).toFixed(1).replace(/\.0$/,'') + 'M' : n >= 1e4 ? Math.round(n/1e3) + 'K' : n >= 1e3 ? (n/1e3).toFixed(1).replace(/\.0$/,'') + 'K' : String(n);
+const media = p => p ? '../' + p : '';
+const icon = n => ({
+  home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>',
+  review:'<svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>',
+  lib:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  stats:'<svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>'}[n]);
+
+/* ---------- saving ---------- */
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('on'),1700); }
+async function api(path, body){
+  if(!SERVED){ toast('Read-only: start the server to save changes'); return null; }
+  try{
+    const r = await fetch(path, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : undefined);
+    if(!r.ok) throw new Error(await r.text() || r.status);
+    const j = await r.json(); if(j.state) STATE = j.state; return j;
+  }catch(e){ toast('Could not save: ' + String(e.message).slice(0,80)); return null; }
+}
+async function setStatus(slug, status){ st(slug).status = status; const r = await api('/api/status', {slug, status}); return !!r; }
+async function setNote(slug, note){ st(slug).note = note; await api('/api/status', {slug, note}); }
+
+/* ---------- filters ---------- */
+const F = {status:'All', creator:'All', format:'All', topic:'All', q:''};
+const uniq = k => ['All', ...new Set(DATA.map(d => d[k]).filter(Boolean))];
+function filtered(){
+  const q = F.q.trim().toLowerCase();
+  return DATA.filter(d => (F.status==='All' || statusOf(d.slug)===F.status) && (F.creator==='All' || d.creator===F.creator)
+    && (F.format==='All' || d.format===F.format) && (F.topic==='All' || d.topic===F.topic)
+    && (!q || (d.title + ' ' + d.yt_title + ' ' + d.topic + ' ' + d.creator).toLowerCase().includes(q)));
+}
+const chips = (key, vals, label = v => v) => vals.map(v => `<button class="chip" data-f="${key}" data-v="${esc(v)}" aria-pressed="${F[key]===v}">${esc(label(v))}</button>`).join('');
+
+/* ---------- pieces ---------- */
+const pill = slug => { const s = statusOf(slug); return `<span class="pill ${s}">${STATUS[s]}</span>`; };
+function card(d){
+  return `<a class="card" href="#/short/${d.slug}">
+    <div class="ph" style="background-image:url('${esc(media(d.thumb))}')"><span class="st">${pill(d.slug)}</span>
+      <span class="fl">${!allOk(d) ? '<span class="pill bad">Check failed</span>' : d.flags.length ? '<span class="pill warn">Look</span>' : ''}</span>
+      <span class="du">${d.dur}s</span></div>
+    <div class="bd"><div class="ti">${esc(d.short_title)}</div><div class="me">${esc(d.creator)} · ${esc(d.format || 'Short')}</div></div></a>`;
+}
+function row(d, extra=''){
+  return `<a class="row" href="#/short/${d.slug}"><img src="${esc(media(d.thumb))}" alt="" loading="lazy">
+    <div class="grow"><div class="t">${esc(d.short_title)}</div><div class="m">${esc(d.creator)} · ${esc(d.topic)} · ${d.dur}s</div></div>${extra}${pill(d.slug)}</a>`;
+}
+const field = (label, text, extra='') => !text ? '' : `<div class="field"><div class="flabel"><span>${label}<em>${extra}</em></span><button class="btn sm" data-copy="${esc(text)}">Copy</button></div><pre class="txt">${esc(text)}</pre></div>`;
+const fileActs = (rel, abs, mime) => !rel ? '' : `<div class="acts">
+  ${SERVED ? `<button class="btn sm" data-reveal="${esc(rel)}">Show in Finder</button>` : ''}
+  <button class="btn sm" data-copy="${esc(abs)}">Copy path</button>
+  ${SERVED ? `<span class="drag" draggable="true" data-rel="${esc(rel)}" data-mime="${mime}" title="Drag to the Desktop or a Finder folder">Drag out</span>` : ''}</div>`;
+
+function shortBody(d, mode){
+  const s = st(d.slug), p = posts(d.slug), cur = statusOf(d.slug);
+  const links = PLATFORMS.map(([k, name]) => { const e = p[k] || {};
+    return `<label for="u-${k}">${name}</label><input class="in" id="u-${k}" data-post="${k}" placeholder="Paste the link once it is posted" value="${esc(e.url || '')}">
+      <input class="in" type="number" min="0" data-views="${k}" data-was="${e.views ?? ''}" placeholder="views" title="${e.error ? esc('Could not read the count: ' + e.error) : 'Filled in by Refresh view counts, or type it in'}" value="${e.views ?? ''}" ${e.url ? '' : 'disabled'}>`; }).join('');
+  return `<div class="detail">
+   <div class="media">${d.video ? `<video id="vid" controls preload="metadata" src="${esc(media(d.video))}" ${d.thumb ? `poster="${esc(media(d.thumb))}"` : ''}></video>` : '<div class="empty">Video missing</div>'}
+     <p class="cap"><span>Video · ${d.dur}s · ${d.mb} MB</span><a href="${esc(media(d.video))}" target="_blank">open</a></p>${fileActs(d.video, d.abs_video, 'video/mp4')}</div>
+   <div class="media thumbcol">${d.thumb ? `<img src="${esc(media(d.thumb))}" alt="Thumbnail">` : '<div class="empty">No thumbnail</div>'}
+     <p class="cap"><span>Thumbnail</span><a href="${esc(media(d.thumb))}" target="_blank">open</a></p>${fileActs(d.thumb, d.abs_thumb, 'image/jpeg')}</div>
+   <div>
+     <div class="statusbar">${pill(d.slug)}<span class="pill plain">${esc(d.topic)}</span>${d.format ? `<span class="pill plain">${esc(d.format)}</span>` : ''}
+       <span class="pill ${allOk(d) ? (d.checks.some(c=>c.warn) ? 'warn' : 'ok') : 'bad'}">${allOk(d) ? (d.checks.some(c=>c.warn) ? 'Check passed with warnings' : 'Check passed') : 'Check failed'}</span>
+       ${d.flags.map(f => `<span class="pill ${f.kind}">${esc(f.text)}</span>`).join('')}</div>
+     ${d.note ? `<div class="note">${esc(d.note)}</div>` : ''}
+     <div class="statusbar">
+       <button class="btn ok" data-set="approved" ${cur==='approved'?'disabled':''}>Approve ${mode==='review'?'<kbd>A</kbd>':''}</button>
+       <button class="btn bad" data-set="rejected" ${cur==='rejected'?'disabled':''}>Reject ${mode==='review'?'<kbd>X</kbd>':''}</button>
+       <button class="btn" data-set="review" ${st(d.slug).status && st(d.slug).status!=='review' ? '' : 'disabled'}>Back to review</button>
+     </div>
+     <div class="field"><div class="flabel"><span>Your note</span></div><textarea class="nt" id="note" placeholder="Why it was rejected, what to change, anything to remember">${esc(s.note || '')}</textarea></div>
+     ${field('YouTube title', d.yt_title, d.yt_title.length + ' / 100')}
+     ${field('YouTube description', d.yt_desc)}
+     ${field('Instagram caption', d.ig, (d.ig.match(/#\w+/g) || []).length + ' hashtags')}
+     ${field('TikTok caption', d.tt)}
+     <div class="panel" style="margin:4px 0 14px;padding:14px"><h2>Where it is posted</h2>
+       <div class="links">${links}</div>
+       <div class="acts"><button class="btn sm pri" data-savelinks>Save</button><button class="btn sm" data-refresh="${d.slug}">Refresh view counts</button>
+       <span class="mute" style="font-size:12.5px;align-self:center">Adding a link marks the short as posted.</span></div></div>
+     <details><summary>Moments used, checks and file</summary>
+       <table style="margin-top:8px">${d.segments.map(x => `<tr><td>${x.t}</td><td>${x.len}s</td><td style="width:100%">${esc(x.label)}</td></tr>`).join('')}</table>
+       <div class="chk">${d.checks.map(c => `<span class="pill ${c.warn ? 'warn' : c.ok ? 'ok' : 'bad'}">${esc(c.text)}</span>`).join('')}</div>
+       <p class="cap"><span>${esc(d.file)}</span><span>${esc(d.source_url || '')}</span></p></details>
+   </div></div>`;
+}
+
+/* ---------- views ---------- */
+function head(title, sub='', right=''){ return `<div class="top"><h1>${title}</h1><span class="grow"></span>${right}${sub ? `<p class="sub">${sub}</p>` : ''}</div>${SERVED ? '' : `<div class="banner">Read-only view. To approve, reject, add links and fetch view counts, run <code>${esc(META.serve || 'python3 serve.py')}</code> in the project folder and use the page it opens.</div>`}`; }
+const count = s => DATA.filter(d => statusOf(d.slug) === s).length;
+
+function viewOverview(){
+  const need = DATA.filter(d => statusOf(d.slug)==='review'), look = DATA.filter(d => hasWarn(d) && statusOf(d.slug)!=='rejected');
+  const ps = postedRows(); const tv = ps.reduce((a,r) => a + r.total, 0);
+  return head('Overview', `${DATA.length} shorts from ${new Set(DATA.map(d=>d.creator)).size} creators. Nothing is uploaded from here; posting is done by you.`,
+      need.length ? `<a class="btn pri" href="#/review">Review ${need.length} shorts</a>` : '') +
+    `<div class="tiles">
+      <a class="tile" href="#/library" data-go="status:review"><b>${count('review')}</b><span>Need review</span></a>
+      <a class="tile" href="#/library" data-go="status:approved"><b>${count('approved')}</b><span>Approved, not posted</span></a>
+      <a class="tile" href="#/stats"><b>${count('posted')}</b><span>Posted</span></a>
+      <a class="tile" href="#/library" data-go="status:rejected"><b>${count('rejected')}</b><span>Rejected</span></a>
+      <a class="tile" href="#/stats"><b>${ps.length ? fmt(tv) : '–'}</b><span>Views on posted shorts</span></a>
+    </div>
+    <div class="panel"><h2>Next to review</h2>${need.length ? `<div class="grid strip">${need.slice(0,6).map(card).join('')}</div>` : '<p class="mute" style="margin:0">Everything has been reviewed.</p>'}</div>
+    <div class="panel"><h2>Approved and waiting to be posted</h2>${DATA.filter(d=>statusOf(d.slug)==='approved').slice(0,8).map(d=>row(d)).join('') || '<p class="mute" style="margin:0">Nothing approved yet. Approve shorts in Review, then post them and paste the links.</p>'}</div>
+    <div class="panel"><h2>Worth a second look</h2><p class="mute" style="margin:-6px 0 8px;font-size:13.5px">Shorts with a failed or warned check, an adult or spoiler flag.</p>
+      ${look.slice(0,10).map(d => row(d, `<span class="pill ${allOk(d) ? 'warn' : 'bad'}">${esc(!allOk(d) ? 'Check failed' : d.flags[0] ? d.flags[0].text : (d.checks.find(c=>c.warn)||{}).text?.split('[')[0] || 'Warning')}</span>`)).join('') || '<p class="mute" style="margin:0">None.</p>'}
+      ${look.length > 10 ? `<p class="mute" style="margin:10px 0 0;font-size:13px">And ${look.length - 10} more in the library.</p>` : ''}</div>
+    <div class="panel"><h2>Getting a file onto an upload page</h2><ol style="margin:0;padding-left:20px">
+      <li><b>Show in Finder</b> selects the file; drag it from Finder onto the upload box. Needs the local server.</li>
+      <li><b>Copy path</b>, then in the upload page's file picker press ⌘⇧G, paste, Return.</li>
+      <li><b>Drag out</b> (Chrome) drops a copy on the Desktop or in a Finder folder.</li></ol></div>`;
+}
+
+function viewLibrary(){
+  const list = filtered(); const topics = [...new Set(DATA.map(d => d.topic))];
+  const groups = topics.map(t => [t, list.filter(d => d.topic === t)]).filter(g => g[1].length);
+  return head('Library', `${list.length} of ${DATA.length} shorts`, `<input class="search" id="q" type="search" placeholder="Search titles" value="${esc(F.q)}">`) +
+    `<div class="filters"><span class="lab">Status</span>${chips('status', ['All','review','approved','posted','rejected'], v => v==='All' ? 'All' : STATUS[v])}
+      <span class="lab">Creator</span>${chips('creator', uniq('creator'))}
+      <span class="lab">Format</span>${chips('format', uniq('format'))}
+      ${F.topic !== 'All' ? `<span class="lab">Topic</span><button class="chip" data-f="topic" data-v="All" aria-pressed="true">${esc(F.topic)} ×</button>` : ''}</div>` +
+    (groups.map(([t, items]) => `<div class="group"><h2>${esc(t)}</h2><span class="mute">${items.length}</span></div><div class="grid">${items.map(card).join('')}</div>`).join('')
+      || '<div class="empty"><b>No shorts match</b>Clear a filter to see more.</div>');
+}
+
+function viewShort(slug){
+  const d = bySlug[slug]; if(!d) return head('Not found') + '<div class="empty"><b>That short is not in this project</b><a href="#/library">Back to the library</a></div>';
+  return head(esc(d.short_title), esc(d.creator), `<a class="btn" href="#/library">Back to library</a>`) + shortBody(d, 'detail');
+}
+
+let RQ = {mode:'review', i:0, list:[]};
+function reviewList(){ return DATA.filter(d => RQ.mode==='all' || statusOf(d.slug)===RQ.mode).map(d => d.slug); }
+function viewReview(){
+  if(!RQ.list.length || RQ.fresh){ RQ.list = reviewList(); RQ.i = Math.min(RQ.i, Math.max(0, RQ.list.length-1)); RQ.fresh = false; }
+  const modes = [['review','Needs review'],['approved','Approved'],['rejected','Rejected'],['all','All']];
+  const picker = `<div class="filters" style="margin:0">${modes.map(([k,l]) => `<button class="chip" data-rq="${k}" aria-pressed="${RQ.mode===k}">${l} (${k==='all' ? DATA.length : count(k)})</button>`).join('')}</div>`;
+  if(!RQ.list.length) return head('Review', 'One short at a time.', picker) + `<div class="empty"><b>${RQ.mode==='review' ? 'Nothing left to review' : 'Nothing in this list'}</b>${RQ.mode==='review' ? 'Approved shorts are waiting under Approved.' : ''}</div>`;
+  const d = bySlug[RQ.list[RQ.i]]; const done = RQ.list.filter(s => statusOf(s) !== 'review').length;
+  return head('Review', '', picker) +
+    `<div class="panel" style="margin-bottom:18px;padding:12px 16px"><div class="queue"><b>${RQ.i+1} of ${RQ.list.length}</b>
+      <div class="bar"><i style="width:${(RQ.i+1)/RQ.list.length*100}%"></i></div>
+      <button class="btn sm" data-step="-1" ${RQ.i===0?'disabled':''}>Previous</button><button class="btn sm" data-step="1" ${RQ.i>=RQ.list.length-1?'disabled':''}>Skip</button>
+      <span class="mute" style="font-size:13px">${RQ.mode==='review' ? done + ' decided this session · ' : ''}<kbd>A</kbd> approve · <kbd>X</kbd> reject · <kbd>←</kbd> <kbd>→</kbd> move · <kbd>Space</kbd> play</span></div></div>
+     <h2 style="font-size:19px;margin:0 0 14px">${esc(d.short_title)} <span class="mute" style="font-weight:400;font-size:14px">· ${esc(d.creator)}</span></h2>` + shortBody(d, 'review');
+}
+
+function postedRows(){
+  return DATA.filter(d => hasPost(d.slug)).map(d => { const p = posts(d.slug);
+    const per = Object.fromEntries(PLATFORMS.map(([k]) => [k, p[k] && p[k].url ? p[k] : null]));
+    return {d, per, total: PLATFORMS.reduce((a,[k]) => a + ((per[k] && per[k].views) || 0), 0)}; });
+}
+const median = a => { a = a.filter(x => x != null).sort((x,y) => x-y); return a.length ? (a.length%2 ? a[(a.length-1)/2] : (a[a.length/2-1] + a[a.length/2]) / 2) : null; };
+function viewStats(){
+  const rows = postedRows().sort((a,b) => b.total - a.total);
+  const med = Object.fromEntries(PLATFORMS.map(([k]) => [k, median(rows.map(r => r.per[k] && r.per[k].views))]));
+  const cell = (r, k) => { const e = r.per[k]; if(!e) return '<td class="num mute">–</td>';
+    const m = med[k], v = e.views; const rel = (v != null && m) ? v / m : null;
+    return `<td class="num"><a href="${esc(e.url)}" target="_blank" title="Open the post">${v != null ? fmt(v) : 'no count'}</a>${rel != null && rows.length > 2 ? ` <span class="${rel >= 1.5 ? 'up' : rel <= 0.5 ? 'down' : 'mute'}" title="Against your median of ${fmt(Math.round(m))}">${rel >= 1 ? '+' : ''}${Math.round((rel-1)*100)}%</span>` : ''}</td>`; };
+  const last = rows.flatMap(r => PLATFORMS.map(([k]) => r.per[k] && r.per[k].checked)).filter(Boolean).sort().pop();
+  return head('Posted and stats', rows.length ? `${rows.length} short${rows.length===1?'':'s'} posted${last ? ' · counts last refreshed ' + new Date(last).toLocaleString() : ''}` : 'View counts for the shorts you have posted.',
+      rows.length ? `<button class="btn pri" data-refresh="">Refresh all view counts</button>` : '') +
+    (rows.length ? `<div class="tiles">
+        <div class="tile"><b>${rows.length}</b><span>Shorts posted</span></div>
+        <div class="tile"><b>${fmt(rows.reduce((a,r) => a + r.total, 0))}</b><span>Total views</span></div>
+        ${PLATFORMS.map(([k,n]) => med[k] != null ? `<div class="tile"><b>${fmt(Math.round(med[k]))}</b><span>Median on ${n}</span></div>` : '').join('')}
+      </div>
+      <div class="panel" style="overflow-x:auto"><table><thead><tr><th>Short</th><th>Topic</th><th>Format</th>${PLATFORMS.map(([,n]) => `<th class="num">${n}</th>`).join('')}<th class="num">Total</th></tr></thead><tbody>
+        ${rows.map(r => `<tr><td><a class="t" href="#/short/${r.d.slug}">${esc(r.d.short_title)}</a><div class="mute" style="font-size:12.5px">${esc(r.d.creator)}</div></td>
+          <td>${esc(r.d.topic)}</td><td>${esc(r.d.format)}</td>${PLATFORMS.map(([k]) => cell(r, k)).join('')}<td class="num"><b>${fmt(r.total)}</b></td></tr>`).join('')}
+      </tbody></table></div>
+      ${breakdown(rows, 'topic', 'By topic') + breakdown(rows, 'format', 'By format') + breakdown(rows, 'creator', 'By creator')}
+      <p class="mute" style="font-size:13px;margin-top:14px">The percentage compares a short with your own median on that platform, once three or more are posted. Counts are read from the public post page; a platform that blocks that shows "no count", and you can type the number in on the short's page.</p>`
+    : `<div class="empty"><b>Nothing posted yet</b>Open a short, paste its link under "Where it is posted", and its views show up here.</div>`);
+}
+function breakdown(rows, key, title){
+  const g = {}; rows.forEach(r => { (g[r.d[key]] ||= []).push(r.total); });
+  const list = Object.entries(g).map(([k, v]) => ({k, n:v.length, med:median(v), sum:v.reduce((a,b)=>a+b,0)})).sort((a,b) => (b.med||0) - (a.med||0));
+  if(list.length < 2) return '';
+  return `<div class="panel"><h2>${title}</h2><table><thead><tr><th>${title.replace('By ','')}</th><th class="num">Posted</th><th class="num">Median views</th><th class="num">Total views</th></tr></thead><tbody>
+    ${list.map(x => `<tr><td>${esc(x.k)}</td><td class="num">${x.n}</td><td class="num">${fmt(Math.round(x.med||0))}</td><td class="num">${fmt(x.sum)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ---------- shell ---------- */
+function route(){ const h = location.hash.replace(/^#\/?/, '') || 'overview'; const [name, arg] = h.split('/'); return {name, arg: arg ? decodeURIComponent(arg) : ''}; }
+function sidebar(r){
+  $('brand').textContent = (META.name || 'Clip') + ' desk';
+  $('built').textContent = META.built ? 'Built ' + META.built : '';
+  const item = (href, ic, label, n, on) => `<a href="${href}" class="${on ? 'on' : ''}">${ic}<span>${label}</span>${n != null ? `<span class="n">${n}</span>` : ''}</a>`;
+  $('nav').innerHTML = item('#/overview', icon('home'), 'Overview', null, r.name==='overview') + item('#/review', icon('review'), 'Review', count('review'), r.name==='review')
+    + item('#/library', icon('lib'), 'Library', DATA.length, r.name==='library' || r.name==='short') + item('#/stats', icon('stats'), 'Posted and stats', count('posted'), r.name==='stats');
+  const sub = (key, vals) => vals.map(v => `<a href="#/library" data-go="${key}:${esc(v)}" class="${r.name==='library' && F[key]===v ? 'on' : ''}"><span class="dot"></span><span>${esc(v)}</span><span class="n">${DATA.filter(d => d[key]===v).length}</span></a>`).join('');
+  $('navTopics').innerHTML = sub('topic', [...new Set(DATA.map(d => d.topic))]);
+  $('navCreators').innerHTML = sub('creator', [...new Set(DATA.map(d => d.creator))].filter(Boolean));
+  $('foot').innerHTML = `<span class="live ${SERVED ? 'on' : ''}"></span><b>${SERVED ? 'Saving is on' : 'Read-only'}</b><br>${SERVED ? 'Decisions, links and counts are saved in dashboard/state.json' : 'Start the server to save'}`;
+}
+function render(keepScroll){
+  const r = route(); const y = scrollY; sidebar(r);
+  $('main').innerHTML = r.name==='library' ? viewLibrary() : r.name==='review' ? viewReview() : r.name==='stats' ? viewStats() : r.name==='short' ? viewShort(r.arg) : viewOverview();
+  document.title = (META.name || 'Clip') + ' desk';
+  if(keepScroll) scrollTo(0, y); else scrollTo(0, 0);
+}
+function currentSlug(){ const r = route(); return r.name==='short' ? r.arg : r.name==='review' ? RQ.list[RQ.i] : null; }
+async function decide(status){
+  const slug = currentSlug(); if(!slug) return;
+  const ok = await setStatus(slug, status); if(!ok && SERVED) return;
+  toast(STATUS[status] + (SERVED ? '' : ' (not saved)'));
+  if(route().name==='review' && status !== 'review' && RQ.i < RQ.list.length - 1) RQ.i++;
+  render(route().name !== 'review');
+}
+function step(n){ RQ.i = Math.max(0, Math.min(RQ.list.length-1, RQ.i + n)); render(); }
+
+addEventListener('hashchange', () => { if(route().name==='review') RQ.fresh = true; render(); });
+document.addEventListener('click', async e => {
+  const t = e.target;
+  const go = t.closest('[data-go]'); if(go){ const [k, v] = go.dataset.go.split(/:(.*)/s); Object.assign(F, {status:'All', creator:'All', format:'All', topic:'All', q:''}); F[k] = v; if(route().name==='library'){ e.preventDefault(); render(); } return; }
+  const chip = t.closest('[data-f]'); if(chip){ F[chip.dataset.f] = chip.dataset.v; render(true); return; }
+  const rq = t.closest('[data-rq]'); if(rq){ RQ = {mode:rq.dataset.rq, i:0, list:[], fresh:true}; render(); return; }
+  const set = t.closest('[data-set]'); if(set){ decide(set.dataset.set); return; }
+  const stp = t.closest('[data-step]'); if(stp){ step(+stp.dataset.step); return; }
+  const cp = t.closest('[data-copy]'); if(cp){ const text = cp.dataset.copy; const done = () => { const o = cp.textContent; cp.textContent = 'Copied'; setTimeout(() => cp.textContent = o, 1300); };
+    if(navigator.clipboard && isSecureContext) navigator.clipboard.writeText(text).then(done); else { const a = document.createElement('textarea'); a.value = text; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); done(); } return; }
+  const rv = t.closest('[data-reveal]'); if(rv){ fetch('/reveal?f=' + encodeURIComponent(rv.dataset.reveal)).then(r => toast(r.ok ? 'Selected in Finder' : 'File not found')); return; }
+  if(t.closest('[data-savelinks]')){ const slug = currentSlug(); const links = {}; document.querySelectorAll('[data-post]').forEach(i => links[i.dataset.post] = i.value.trim());
+    const typed = [...document.querySelectorAll('[data-views]')].filter(i => !i.disabled && i.value !== '' && i.value !== i.dataset.was).map(i => [i.dataset.views, +i.value]);
+    let r = await api('/api/links', {slug, links});
+    for(const [platform, views] of typed) r = await api('/api/views', {slug, platform, views}) || r;
+    if(r){ toast('Saved'); render(true); } return; }
+  const rf = t.closest('[data-refresh]'); if(rf){ rf.disabled = true; const o = rf.textContent; rf.textContent = 'Fetching…';
+    const r = await api('/api/refresh', {slug: rf.dataset.refresh || null}); rf.disabled = false; rf.textContent = o;
+    if(r){ toast(r.message || 'Counts updated'); render(true); } return; }
+});
+document.addEventListener('change', e => { if(e.target.id === 'note'){ const slug = currentSlug(); if(slug) setNote(slug, e.target.value).then(() => toast('Note saved')); } });
+document.addEventListener('input', e => { if(e.target.id === 'q'){ F.q = e.target.value; const pos = e.target.selectionStart; render(true); const q = $('q'); q.focus(); q.setSelectionRange(pos, pos); } });
+document.addEventListener('dragstart', e => { const g = e.target.closest && e.target.closest('.drag'); if(!g) return;
+  const url = new URL('../' + g.dataset.rel, location.href).href, name = g.dataset.rel.split('/').pop();
+  e.dataTransfer.setData('DownloadURL', `${g.dataset.mime}:${name}:${url}`); e.dataTransfer.setData('text/uri-list', url); e.dataTransfer.effectAllowed = 'copy'; });
+document.addEventListener('keydown', e => {
+  if(route().name !== 'review' || e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  const k = e.key.toLowerCase();
+  if(k === 'a'){ e.preventDefault(); decide('approved'); } else if(k === 'x'){ e.preventDefault(); decide('rejected'); }
+  else if(e.key === 'ArrowRight'){ e.preventDefault(); step(1); } else if(e.key === 'ArrowLeft'){ e.preventDefault(); step(-1); }
+  else if(e.key === ' '){ const v = $('vid'); if(v){ e.preventDefault(); v.paused ? v.play() : v.pause(); } }
+});
+(async () => { if(SERVED){ const r = await api('/api/state'); if(r && r.state) STATE = r.state; } render(); })();
+</script>
+</body>
+</html>
