@@ -4,25 +4,41 @@ If the project has its own style notes or a reference thumbnail, follow those fi
 
 ## Thumbnails
 
-Bold thumbnails get more clicks than plain ones; this was measured on a real page, and it is the reason for the look.
+A thumbnail has one job: make someone scrolling a feed stop, read, and want the answer. It does that with two things, in this order: **a hook they can read**, and **a face or a picture that carries the feeling**. Bold thumbnails get more clicks than plain ones; this was measured on a real page, and it is the reason for the look.
 
-- Very large condensed italic capitals, white with a thick black outline, tilted a few degrees upward.
-- Three or four words in total is the target, six the limit. `thumbs.py` sizes the text to fill the width, so every extra word makes all of it smaller, and it warns past six. "SPEED LANDS A BACKFLIP" is strong; "PEANUT ROBS A STORE TO BUY A NECKLACE" is not.
-- The thumbnail text adds to the title; it does not repeat it. Title and thumbnail are read together, so use the thumbnail for the feeling or the punchline and let the title carry the who and what. Title "Jynxzi landed on the wrong runway in GTA 6", thumbnail "SORRY, PETE". `thumbs.py` warns when the two are the same words.
-- At most three things in the picture: the subject, the text, and one more (the face inset or the badge). A fourth competes with the rest.
-- It must read at phone size. A thumbnail is shown about 120 pixels wide in a feed. Run `thumbs.py <job> --small` and read the strip: if the words or the subject are not clear there, simplify.
-- The creator's name or the key phrase in yellow (`*word*`).
-- Orange and yellow diagonal streaks under the title, added automatically.
+If the project has a channel already, look at its existing thumbnails first (ask the owner for a screenshot of the channel page if there is none in the project) and match them. The defaults below are that house style.
+
+### 1. The hook text
+
+- **The text is the hook, and it must work on its own.** Someone who sees only the thumbnail, with no title under it, should know what happens and want to see it. It can be the title itself or a tighter version of it: "SPEED CAN'T STEAL A CAR IN GTA 6", "THEY JUMPED KAI CENAT IN GTA 6", "STOP DRIVING EVERYWHERE IN GTA 6". A bare label ("HIDDEN TREASURE", "NO MORE SLOW-MO") is not a hook: it names a thing without saying what happens to whom.
+- **Five to eight words over three lines**, two to four words a line, nine words at most. `thumbs.py` sizes the text to the longest line, so keep the lines close to the same length and none longer than about 17 characters. It warns under three words, over nine, and over three lines.
+- **One part in yellow** (`*word*`): the creator's name when the clip is about what they did, otherwise the key phrase ("*STOP DRIVING*", "*AUTOSAVE* LOST"). Never the whole text.
+- State what happens, with the concrete detail: a name, a number, an object. "ROBBERIES PAY UP TO $200,000" beats "BIG MONEY". It must be true of the clip.
+- Very large condensed italic capitals, white with a thick black outline, tilted a few degrees upward, at the top of the frame, with orange and yellow diagonal streaks under them. All of that is automatic.
 - A yellow badge for list and series tags ("TOP 5", "PART 4").
-- A bright, clear frame with the subject large. Avoid menus, maps, night scenes and frames with the game's own subtitles in them. Look at a few candidates with `sheet.py` before choosing `game.t`.
-- A reaction face inset when there is a facecam; pick a frame where the expression is readable and matches the clip, not mid-blink. It does not have to be a shocked face: calm and amused expressions do as well or better.
-- Neither the text nor the inset covers the subject or a face.
-- Strong contrast between text and picture, and between subject and background. A dark or muddy frame loses to a bright one; change `game.t` before reaching for more text.
+
+### 2. The face: the streamer's best expression
+
+When the source has a facecam, the thumbnail shows the streamer's face in the inset box (`face` in `thumbs.json`: yellow border, slightly tilted, in the lower half). This is the second thing a viewer looks at, so choose it deliberately:
+
+- **Hunt for the strongest expression in or right around the clip**: shouting, jaw dropped, hands on head, furious, laughing hard, about to cry. Run `sheet.py` over the clip's seconds at `--every 0.5` around the loud moments (the peak of a reaction lasts well under a second) and pick the single best frame. A neutral, talking or mid-blink face is a wasted inset; if the clip has no strong expression, take the best one from the same scene.
+- The expression must match what the hook says. An angry face on a "can't steal a car" hook, a shocked face on a discovery.
+- Crop tight: head and shoulders, the face filling most of the box. Read the facecam box off `sheet.py --grid` and crop inside it.
+- Make it big: `w` about 640 of the 1080 width. Place it so it covers neither the subject of the background frame nor the text.
+
+When the source has **no face** (narrated or gameplay-only video), use the inset for the one detail that proves the hook instead: the on-screen number, the wanted stars, the item, the map marker. Or pick a background frame where a game character's face fills the lower half.
+
+### 3. The background frame
+
+- A bright, clear frame from the clip with the subject large and in the lower two thirds, because the hook covers the top third. Look at a sheet of candidates before choosing `game.t`; never take the first frame of the clip by default.
+- Avoid menus, maps, night scenes, motion blur, and frames where the source's own graphics or captions sit behind the hook text. If the source has captions burned in along the bottom, set `"zoom": 1.2` in `game` so they fall outside the picture.
+- At most three things in the picture: the hook, the face (or detail inset), and the subject. A fourth competes with the rest.
+- Strong contrast between text and picture. A dark or muddy frame loses to a bright one; change `game.t` before reaching for more text.
 - Real frames only. Nothing in the picture that does not happen in the clip.
 
-The lettering is the fixed part. Decoration is optional, and the picture and layout can vary from one thumbnail to the next.
+### 4. Check it at feed size
 
-After rendering, look at the result. Check that no line is clipped at the edges, the badge does not cover the face inset, and the face inset does not cover the subject.
+A thumbnail is shown about 120 pixels wide in a feed. Run `thumbs.py <job> --small` and read the strip: the hook must be readable and the face or subject clear at that size. Then look at each full image: no line clipped at the edges, the inset actually present, the badge and inset not covering a face or the subject.
 
 ### Scoring a thumbnail
 
@@ -30,13 +46,13 @@ Score each 0 to 3 and rework anything under 15 out of 21.
 
 | Question | What 3 looks like |
 |---|---|
-| Subject | One clear subject, large, recognisable in a glance |
+| Hook | Reads as a whole thought without the title, and leaves one thing the viewer wants to see |
+| Readable | Every word legible in the `--small` strip |
+| Face or subject | A strong expression that fits the hook, or one clear subject, large |
 | Contrast | Bright, saturated, text stands off the picture |
-| Simplicity | Three elements or fewer |
-| Text | Four words or fewer, readable in the `--small` strip |
-| Curiosity | Makes the viewer want the answer the clip gives |
-| Fits the title | Adds to the title; together they tell one story |
-| Honest | Shows something that is in the clip |
+| Simplicity | Three elements or fewer, nothing behind the text |
+| Specific | Names who and what, with a concrete detail |
+| Honest | Shows and says something that is in the clip |
 
 When a short matters, make two or three variants that differ in one thing (the words, the frame, or the face) and hand them all over, so the owner can test them.
 

@@ -15,12 +15,12 @@ JOB = Path(sys.argv[1]).resolve(); ROOT = set_root(JOB); ONLY = [a for a in sys.
 SMALL = "--small" in sys.argv
 (JOB / "compile").mkdir(exist_ok=True)
 F = common.ffmpeg()
-SPEC = json.loads((JOB / "shorts.json").read_text())
+SPEC = json.loads((JOB / "shorts.json").read_text(encoding="utf-8"))
 SRC = SPEC["source"]
 OUT = out_folder(SPEC); STEM = stems(SPEC)  # thumbnails sit beside the videos
 # game: time, x offset of the 1080 crop in the 3413-wide scaled frame
 # face: time, crop x:y:w:h in the 1280x720 source, output width, position, tilt (radians), side
-T = json.loads((JOB / "thumbs.json").read_text())
+T = json.loads((JOB / "thumbs.json").read_text(encoding="utf-8"))
 ASS = """[Script Info]
 ScriptType: v4.00+
 PlayResX: 1080
@@ -68,10 +68,13 @@ for t in T:
     if ONLY and t["slug"] not in ONLY:
         continue
     _txt = _norm(t["text"].replace("*", "")); _n = len(_txt.split())
-    if _n > 6:
-        print(f"  WARNING {t['slug']}: {_n} words on the thumbnail; three or four reads best and six is the limit")
-    if _txt and _txt == _titles.get(t["slug"]):
-        print(f"  WARNING {t['slug']}: thumbnail text repeats the title; make it add something (the feeling or the punchline)")
+    # The text is the hook: a whole thought the viewer reads in the feed, and it may be the title itself.
+    if _n > 9:
+        print(f"  WARNING {t['slug']}: {_n} words on the thumbnail; five to eight over three lines reads best and nine is the limit")
+    if _n < 3:
+        print(f"  WARNING {t['slug']}: only {_n} word(s) on the thumbnail; it should state the hook on its own, like the title does")
+    if len(t["text"].split("|")) > 3:
+        print(f"  WARNING {t['slug']}: more than three lines of text; it will cover the picture")
     raw = t["text"].split("|"); badge = t.get("badge")
     if not badge and len(raw) > 1 and raw[0].replace("*", "").strip().upper().startswith("TOP "):
         badge, raw = raw[0].replace("*", "").strip(), raw[1:]  # "TOP 5" on the first line becomes the badge
@@ -92,15 +95,20 @@ for t in T:
     if t.get("sub"):
         ev.append(f"Dialogue: 2,0:00:00.00,0:00:10.00,Sub,,0,0,0,,{t['sub']}")
     ass = JOB / "compile" / f"thumb_{t['slug']}.ass"
-    ass.write_text(ASS % {"size": size, "y": y, "bsize": t.get("badge_size", 140), "by": by, "sy": 120, "events": "\n".join(ev)})
-    sub = str(ass).replace(":", "\\:")
+    ass.write_text(ASS % {"size": size, "y": y, "bsize": t.get("badge_size", 140), "by": by, "sy": 120, "events": "\n".join(ev)}, encoding="utf-8")
+    sub = common.filter_path(ass)
     face = t.get("face") or {"t": t["game"]["t"], "crop": [0, 0, 16, 16], "w": 16, "pos": [-200, -200]}  # no face: parked off-canvas
     fx, fy, fw, fh = face["crop"]; W2 = face["w"]; px, py = face["pos"]; rot = face.get("rot", -0.06)
-    fc = (f"[0:v]scale=-2:1920:flags=lanczos,crop=1080:1920:{t['game']['x']}:0,eq=saturation=1.45:contrast=1.14:brightness=-0.02,vignette=PI/6[bg];"
-          f"[1:v]crop={fw}:{fh}:{fx}:{fy},scale={W2}:-2:flags=lanczos,unsharp=7:7:1.0,eq=saturation=1.15:contrast=1.08,"
+    # game.zoom enlarges the frame before the crop (1.2 pushes burned-in captions at the bottom of a source out of the picture);
+    # game.y is the top edge of the crop in the enlarged frame. Both are optional: zoom 1 and y 0 give the plain crop.
+    # setpts=0 on both inputs: they are separate seeks into the source, and without a common zero the inset's frame can
+    # be stamped later than the background's, so the one output frame is written before the inset arrives.
+    gh = int(1920 * float(t["game"].get("zoom", 1)) / 2) * 2
+    fc = (f"[0:v]setpts=0,scale=-2:{gh}:flags=lanczos,crop=1080:1920:{t['game']['x']}:{t['game'].get('y', 0)},eq=saturation=1.45:contrast=1.14:brightness=-0.02,vignette=PI/6[bg];"
+          f"[1:v]setpts=0,crop={fw}:{fh}:{fx}:{fy},scale={W2}:-2:flags=lanczos,unsharp=7:7:1.0,eq=saturation=1.15:contrast=1.08,"
           f"pad=iw+28:ih+28:14:14:0xFFE500,format=rgba,rotate={rot}:c=none:ow=rotw({rot}):oh=roth({rot})[face];"
           f"[bg][face]overlay={px}:{py}[v];[v]subtitles='{sub}'[vo]")
     out = OUT / f"{STEM[t['slug']]}.jpg"
     r = subprocess.run([F, "-y", "-v", "error", "-ss", str(t["game"]["t"]), "-i", SRC, "-ss", str(face["t"]), "-i", SRC,
-                        "-filter_complex", fc, "-map", "[vo]", "-frames:v", "1", "-update", "1", "-q:v", "2", str(out)], capture_output=True, text=True)
+                        "-filter_complex", fc, "-map", "[vo]", "-frames:v", "1", "-update", "1", "-q:v", "2", str(out)], capture_output=True, text=True, encoding="utf-8", errors="replace")
     print(out.name, r.stderr[-300:])

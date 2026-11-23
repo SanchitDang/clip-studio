@@ -18,7 +18,7 @@ import common
 
 
 def words(job):
-    return json.loads((Path(job) / "transcript.json").read_text())["words"]
+    return json.loads((Path(job) / "transcript.json").read_text(encoding="utf-8"))["words"]
 
 
 if __name__ == "__main__":
@@ -74,7 +74,7 @@ if __name__ == "__main__":
         for k in range(0, n, 50):
             print(f"  {s + k / 10:7.1f} " + "".join(bars[int(min(9, max(0, (v - quiet) / 21 * 9 + 0.5)))] if v > quiet else " " for v in db[k:k + 50]))
     elif cmd == "at":
-        table = json.loads((job / "sections.json").read_text())
+        table = json.loads((job / "sections.json").read_text(encoding="utf-8"))
         for x in map(float, a):
             hit = [t for t in table if t["stream"] <= x <= t["stream"] + t["dur"]]
             print(f"{x:g} -> {hit[0]['off'] + x - hit[0]['stream']:.1f}" if hit else f"{x:g} -> not downloaded")

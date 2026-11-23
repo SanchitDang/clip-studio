@@ -5,7 +5,7 @@ usage: python3 serve.py [project root] [--no-open]        (default: the current 
 Opened as a plain file the dashboard is read-only. Served from here it can:
   save review decisions, notes and post links            -> dashboard/state.json
   fetch view, like and comment counts for posted links   (read from the public post page with yt-dlp; no keys)
-  select a file in Finder, ready to drag onto an upload page
+  select a file in Finder (macOS) or Explorer (Windows), ready to drag onto an upload page
 It only listens on this computer (127.0.0.1), only writes dashboard/state.json and state.js, and only reveals
 files inside media/. It never posts anything.
 """
@@ -27,7 +27,7 @@ def now():
 
 def load():
     try:
-        s = json.loads(STATE.read_text())
+        s = json.loads(STATE.read_text(encoding="utf-8"))
     except Exception:
         s = {}
     s.setdefault("shorts", {})
@@ -37,15 +37,15 @@ def load():
 def save(s):
     DASH.mkdir(exist_ok=True)
     tmp = STATE.with_suffix(".tmp")
-    tmp.write_text(json.dumps(s, indent=1, ensure_ascii=False))
+    tmp.write_text(json.dumps(s, indent=1, ensure_ascii=False), encoding="utf-8")
     tmp.replace(STATE)   # write-then-rename, so a crash cannot leave half a file
-    (DASH / "state.js").write_text("window.CLIPSTATE = " + json.dumps(s, ensure_ascii=False).replace("</", "<\\/") + ";\n")
+    (DASH / "state.js").write_text("window.CLIPSTATE = " + json.dumps(s, ensure_ascii=False).replace("</", "<\\/") + ";\n", encoding="utf-8")
 
 
 def counts(url):
     """Public numbers for one post, or an error string. Reads the post page; uploads and edits nothing."""
     try:
-        r = subprocess.run(["yt-dlp", "-J", "--no-warnings", "--skip-download", "--no-playlist", url], capture_output=True, text=True, timeout=90)
+        r = subprocess.run(["yt-dlp", "-J", "--no-warnings", "--skip-download", "--no-playlist", url], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90)
     except Exception as e:
         return None, str(e)[:120]
     if r.returncode:
@@ -81,7 +81,11 @@ class H(http.server.SimpleHTTPRequestHandler):
             f = (ROOT / urllib.parse.parse_qs(u.query).get("f", [""])[0]).resolve()
             ok = f.is_file() and MEDIA in f.parents
             if ok:
-                subprocess.run(["open", "-R", str(f)])
+                if sys.platform == "win32":
+                    # explorer wants the path quoted after /select, and exits 1 even when it works, so the result is not checked
+                    subprocess.run(f'explorer /select,"{f}"')
+                else:
+                    subprocess.run(["open", "-R", str(f)])
             self.send_response(204 if ok else 404); self.end_headers(); return
         return super().do_GET()
 
@@ -143,7 +147,7 @@ class H(http.server.SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     if not (DASH / "index.html").exists():
-        sys.exit(f"no dashboard in {ROOT}. Build it first: python3 {Path(__file__).with_name('dashboard.py')}")
+        sys.exit(f"no dashboard in {ROOT}. Build it first: {'python' if sys.platform == 'win32' else 'python3'} {Path(__file__).with_name('dashboard.py')}")
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), H)
     url = f"http://127.0.0.1:{PORT}/dashboard/"
     print("Dashboard:", url, "(Ctrl+C to stop)")

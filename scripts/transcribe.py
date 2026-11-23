@@ -11,7 +11,7 @@ Writes into <job>/:
                       [x]                  a phrase whisper repeated: a loop on a quiet stretch, not real speech
   candidates.txt    the --top hottest moments with the words around each, hottest first. Read this before the transcript.
 
-For a long stream run it in the background (nohup) and wait for chunks/DONE.
+For a long stream run it in the background and wait for chunks/DONE (macOS: nohup ... &; Windows: Start-Process, see SKILL.md).
 """
 import json, re, subprocess, sys, wave
 from pathlib import Path
@@ -27,7 +27,7 @@ def transcribe(job, lang):
         sys.exit(f"{wav} missing: run fetch.py audio first")
     model = common.whisper_model()
     if not model:
-        sys.exit("no whisper model found (python3 env.py shows how to get one)")
+        sys.exit(f"no whisper model found ({common.PY} env.py shows how to get one)")
     ch = job / "chunks"; ch.mkdir(exist_ok=True)
     n = int((common.duration(wav) + CHUNK - 1) // CHUNK)
     ff = common.ffmpeg()
@@ -41,10 +41,10 @@ def transcribe(job, lang):
                            capture_output=True)
         part.unlink()
         if r.returncode:
-            sys.exit(f"whisper failed on chunk {i}: {r.stderr[-300:]}")
+            sys.exit(f"whisper failed on chunk {i}: {r.stderr[-300:].decode('utf-8', 'replace')}")
         (ch / f"{i:02d}.tmp.json").rename(out)
         print(f"chunk {i + 1}/{n} done", flush=True)
-    (ch / "DONE").write_text("done\n")
+    (ch / "DONE").write_text("done\n", encoding="utf-8")
 
 
 def merge(job):
@@ -66,7 +66,7 @@ def merge(job):
                     cur["w"] += tx; cur["e"] = b
             if cur and cur["w"]:
                 words.append(cur)
-    (job / "transcript.json").write_text(json.dumps({"words": words}))
+    (job / "transcript.json").write_text(json.dumps({"words": words}), encoding="utf-8")
     return words
 
 
@@ -95,7 +95,7 @@ def replayed(job):
     f = job / "info.json"
     if not f.exists():
         return []
-    hm = (json.loads(f.read_text()).get("heatmap") or [])
+    hm = (json.loads(f.read_text(encoding="utf-8")).get("heatmap") or [])
     if not hm:
         return []
     vals = sorted(h["value"] for h in hm); med = vals[len(vals) // 2] or 0.01
@@ -120,7 +120,7 @@ def write_text(job, words, loud, rep, top):
             if a < (k + 1) * 60 and b > k * 60:
                 tags += f" [REPLAYED x{x:g}]"; break
         lines.append(f"[{k // 60}:{k % 60:02d}]{tags} {tx}")
-    (job / "transcript.txt").write_text("\n".join(lines) + "\n")
+    (job / "transcript.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     # shortlist: each hot second scores by how far it stands out, plus a bonus inside a most-replayed stretch
     score = {}
     for s, d in loud.items():
@@ -140,7 +140,7 @@ def write_text(job, words, loud, rep, top):
         near = re.sub(r"\b(.{6,60}?)(?: \1){2,}", r"\1 [x]", near)
         tag = f"+{loud[s]:g}dB" if s in loud else "replayed"
         out.append(f"{s} ({common.hms(s)}) {tag} | {near[:260]}")
-    (job / "candidates.txt").write_text("\n".join(out) + "\n")
+    (job / "candidates.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
     return len(picked)
 
 
@@ -154,4 +154,4 @@ if __name__ == "__main__":
     words = merge(job)
     loud = loud_seconds(job); rep = replayed(job)
     n = write_text(job, words, loud, rep, top)
-    print(f"{len(words)} words, {len(loud)} loud seconds, {len(rep)} most-replayed stretches, {n} candidates -> {job}/candidates.txt")
+    print(f"{len(words)} words, {len(loud)} loud seconds, {len(rep)} most-replayed stretches, {n} candidates -> {job / 'candidates.txt'}")
