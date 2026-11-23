@@ -183,6 +183,9 @@ const DATA = (window.CLIPDESK && window.CLIPDESK.shorts) || [];
 const META = (window.CLIPDESK && window.CLIPDESK.meta) || {};
 let STATE = window.CLIPSTATE || {shorts:{}};
 const SERVED = location.protocol.startsWith('http');
+/* The page is served from this computer, so the browser's platform is the file manager's platform. */
+const WINOS = /win/i.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent);
+const FM = WINOS ? 'Explorer' : 'Finder';
 const PLATFORMS = [['youtube','YouTube'],['instagram','Instagram'],['tiktok','TikTok']];
 const STATUS = {review:'Needs review', approved:'Approved', rejected:'Rejected', posted:'Posted'};
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -241,9 +244,9 @@ function row(d, extra=''){
 }
 const field = (label, text, extra='') => !text ? '' : `<div class="field"><div class="flabel"><span>${label}<em>${extra}</em></span><button class="btn sm" data-copy="${esc(text)}">Copy</button></div><pre class="txt">${esc(text)}</pre></div>`;
 const fileActs = (rel, abs, mime) => !rel ? '' : `<div class="acts">
-  ${SERVED ? `<button class="btn sm" data-reveal="${esc(rel)}">Show in Finder</button>` : ''}
+  ${SERVED ? `<button class="btn sm" data-reveal="${esc(rel)}">Show in ${FM}</button>` : ''}
   <button class="btn sm" data-copy="${esc(abs)}">Copy path</button>
-  ${SERVED ? `<span class="drag" draggable="true" data-rel="${esc(rel)}" data-mime="${mime}" title="Drag to the Desktop or a Finder folder">Drag out</span>` : ''}</div>`;
+  ${SERVED ? `<span class="drag" draggable="true" data-rel="${esc(rel)}" data-mime="${mime}" title="Drag to the Desktop or ${WINOS ? 'an Explorer' : 'a Finder'} folder">Drag out</span>` : ''}</div>`;
 
 function shortBody(d, mode){
   const s = st(d.slug), p = posts(d.slug), cur = statusOf(d.slug);
@@ -303,9 +306,9 @@ function viewOverview(){
       ${look.slice(0,10).map(d => row(d, `<span class="pill ${allOk(d) ? 'warn' : 'bad'}">${esc(!allOk(d) ? 'Check failed' : d.flags[0] ? d.flags[0].text : (d.checks.find(c=>c.warn)||{}).text?.split('[')[0] || 'Warning')}</span>`)).join('') || '<p class="mute" style="margin:0">None.</p>'}
       ${look.length > 10 ? `<p class="mute" style="margin:10px 0 0;font-size:13px">And ${look.length - 10} more in the library.</p>` : ''}</div>
     <div class="panel"><h2>Getting a file onto an upload page</h2><ol style="margin:0;padding-left:20px">
-      <li><b>Show in Finder</b> selects the file; drag it from Finder onto the upload box. Needs the local server.</li>
-      <li><b>Copy path</b>, then in the upload page's file picker press ⌘⇧G, paste, Return.</li>
-      <li><b>Drag out</b> (Chrome) drops a copy on the Desktop or in a Finder folder.</li></ol></div>`;
+      <li><b>Show in ${FM}</b> selects the file; drag it from ${FM} onto the upload box. Needs the local server.</li>
+      <li><b>Copy path</b>, then in the upload page's file picker ${WINOS ? 'paste it into the File name box and press Enter' : 'press ⌘⇧G, paste, Return'}.</li>
+      <li><b>Drag out</b> (Chrome) drops a copy on the Desktop or in ${WINOS ? 'an Explorer' : 'a Finder'} folder.</li></ol></div>`;
 }
 
 function viewLibrary(){
@@ -416,7 +419,7 @@ document.addEventListener('click', async e => {
   const stp = t.closest('[data-step]'); if(stp){ step(+stp.dataset.step); return; }
   const cp = t.closest('[data-copy]'); if(cp){ const text = cp.dataset.copy; const done = () => { const o = cp.textContent; cp.textContent = 'Copied'; setTimeout(() => cp.textContent = o, 1300); };
     if(navigator.clipboard && isSecureContext) navigator.clipboard.writeText(text).then(done); else { const a = document.createElement('textarea'); a.value = text; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); done(); } return; }
-  const rv = t.closest('[data-reveal]'); if(rv){ fetch('/reveal?f=' + encodeURIComponent(rv.dataset.reveal)).then(r => toast(r.ok ? 'Selected in Finder' : 'File not found')); return; }
+  const rv = t.closest('[data-reveal]'); if(rv){ fetch('/reveal?f=' + encodeURIComponent(rv.dataset.reveal)).then(r => toast(r.ok ? 'Selected in ' + FM : 'File not found')); return; }
   if(t.closest('[data-savelinks]')){ const slug = currentSlug(); const links = {}; document.querySelectorAll('[data-post]').forEach(i => links[i.dataset.post] = i.value.trim());
     const typed = [...document.querySelectorAll('[data-views]')].filter(i => !i.disabled && i.value !== '' && i.value !== i.dataset.was).map(i => [i.dataset.views, +i.value]);
     let r = await api('/api/links', {slug, links});

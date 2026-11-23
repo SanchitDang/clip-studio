@@ -8,7 +8,7 @@ One file per source video, at `jobs/<id>/shorts.json`. The job folder must also 
 
 | Field | Meaning |
 |---|---|
-| `source` | Absolute path of the video to cut from. |
+| `source` | Absolute path of the video to cut from. On Windows write it with forward slashes (`C:/clips/media/raw/x.mp4`) or doubled backslashes; a single backslash is an escape in JSON. |
 | `source_title`, `source_channel`, `source_url` | Recorded in each short's `.json` and shown on the dashboard. |
 | `folder` | Output folder under `media/`. Use lowercase words joined by hyphens. |
 | `cam` | Facecam box `[x, y, w, h]` in source pixels, the default for every short. Required for the `split` layout. |
@@ -100,11 +100,12 @@ A list at `jobs/<id>/thumbs.json`, one entry per short.
 | Field | Meaning |
 |---|---|
 | `slug` | Which short. |
-| `text` | Thumbnail text. `|` starts a new line; `*word*` is yellow. Keep each line to two to four words: the text is sized to fill the width, so short lines come out large. A first line of `TOP 5` becomes the yellow badge. |
-| `game` | `{"t": seconds in the source, "x": left edge of the 1080-wide crop in the frame scaled to 1920 high}`. Pick a bright frame with the subject large. |
-| `face` | Optional reaction inset: `{"t": seconds, "crop": [x, y, w, h] in source pixels, "w": output width (about 640), "pos": [x, y], "rot": radians}`. Leave out for sources with no facecam. |
+| `text` | The hook, readable on its own without the title: five to eight words over three lines (see `style.md`). `|` starts a new line; `*word*` is yellow. Keep each line to two to four words and about 17 characters: the text is sized to the longest line. A first line of `TOP 5` becomes the yellow badge. |
+| `game` | `{"t": seconds in the source, "x": left edge of the 1080-wide crop in the frame scaled to 1920 high}`. Pick a bright frame with the subject large and in the lower two thirds. Optional `"zoom"` (default 1) enlarges the frame before the crop, and `"y"` (default 0) is the top edge of the crop in the enlarged frame: `"zoom": 1.2` pushes captions burned in along the bottom of a source out of the picture. With a zoom, `x` is measured in the enlarged frame (multiply by the zoom). |
+| `face` | The inset box: `{"t": seconds, "crop": [x, y, w, h] in source pixels, "w": output width (about 640), "pos": [x, y], "rot": radians}`. With a facecam, the streamer's strongest expression from the clip, cropped tight. With no facecam, the on-screen detail that proves the hook (a number card, the wanted stars), or leave it out. |
 | `badge` | Optional yellow badge text, for example `PART 4`. |
 | `sub` | Optional small outlined line near the bottom. |
+| `streaks` | `true` draws the orange and yellow diagonal lines under the text. Off by default; use them only as a divider between two pictures or two ideas. |
 | `text_y`, `badge_y`, `badge_size` | Optional position and size overrides. |
 
 For `game.x`: the frame is scaled to 1920 high, so a 16:9 source becomes 3413 wide and `x` runs from 0 to 2333. To put a source pixel column at the left edge, `x` = that column x 1920 / source height (x 1.778 for 1080p, x 2.667 for 720p). This is a different scale from a segment's zoom `x`. Render, look at the image, adjust.

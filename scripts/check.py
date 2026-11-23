@@ -14,7 +14,7 @@ BANNED = ["leak", "leaked build", "play early", "early access download", "free d
 
 
 def run(args):
-    return subprocess.run(args, capture_output=True, text=True).stderr
+    return subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
 
 
 def main():
@@ -70,7 +70,7 @@ def main():
 
     # words
     side = clip.with_suffix(".json")
-    meta = json.loads(side.read_text()) if side.exists() else {}
+    meta = json.loads(side.read_text(encoding="utf-8")) if side.exists() else {}
     post = meta.get("post") or {}
     text = " ".join([meta.get("hook", ""), json.dumps(post, ensure_ascii=False)])
     hits = [b for b in banned if b in text.lower()]

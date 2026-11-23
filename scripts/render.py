@@ -44,7 +44,7 @@ def words_for(src_wav, s, e, cache, lang="en"):
     """Fresh transcription of just this moment: short windows give tight word timings."""
     key = cache / f"w_{s:.2f}_{e:.2f}.json"
     if key.exists():
-        return json.loads(key.read_text())
+        return json.loads(key.read_text(encoding="utf-8"))
     wav = cache / f"w_{s:.2f}_{e:.2f}.wav"
     sh([FFMPEG, "-y", "-v", "error", "-ss", f"{s:.2f}", "-to", f"{e:.2f}", "-i", str(src_wav), str(wav)])
     # one word per line (-ml 1 -sow): steadier word times than token offsets when there is game noise
@@ -74,7 +74,7 @@ def words_for(src_wav, s, e, cache, lang="en"):
     for w in out:
         if w["e"] <= w["s"]:
             w["e"] = round(w["s"] + 0.2, 2)
-    wav.unlink(); key.write_text(json.dumps(out))
+    wav.unlink(); key.write_text(json.dumps(out), encoding="utf-8")
     return out
 
 
@@ -141,7 +141,7 @@ def blur_chain(boxes):
 def vfilter(layout, cy, ass, cam=None, blur=None):
     """cam: [x, y, w, h] of the streamer cam in the source, for streams where it is not Kai's fixed box."""
     bg = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},boxblur=30:3,eq=brightness=-0.28"
-    sub = str(ass).replace("\\", "/").replace(":", "\\:")
+    sub = common.filter_path(ass)
     if layout == "zoom":  # cy is the crop's x offset in the 960-high frame (None = centre)
         x = "(iw-1080)/2" if cy is None else cy
         v = (f"[src]split[a][b];[a]{bg}[bg];[b]scale=-2:960:flags=lanczos,crop={W}:960:{x}:0[fg];[bg][fg]overlay=0:520[v]")
@@ -180,7 +180,7 @@ def main():
     global ROOT
     if len(sys.argv) < 2:
         sys.exit(__doc__)
-    spec = json.loads(Path(sys.argv[1]).read_text())
+    spec = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     ROOT = common.project_root(Path(sys.argv[1]).resolve().parent)
     lang = spec.get("lang", "en")
     only = set(sys.argv[2:])
@@ -226,12 +226,12 @@ def main():
             where = f"zoom x={'centre' if cy is None else cy}" if lay == "zoom" else lay
             print(f"  {slug} part {i + 1}/{len(short['segments'])} {dur:.1f}s {where} silenced={len(mutes)}\n      captions: {' '.join(w['w'] for w in words) or '(none)'}")
         lst = work / f"{slug}.txt"
-        lst.write_text("".join(f"file '{p}'\n" for p in parts))
+        lst.write_text("".join(f"file '{common.list_path(p)}'\n" for p in parts), encoding="utf-8")
         mp4 = out_dir / f"{stem[slug]}.mp4"
         # Loudness in two steps: measure the joined audio, then apply exactly the gain that lands on -14 LUFS, with a
         # limiter 2 dB under full scale to catch peaks. One-pass loudnorm left dynamic clips several LU quiet.
         m = subprocess.run([FFMPEG, "-hide_banner", "-nostats", "-f", "concat", "-safe", "0", "-i", str(lst), "-vn", "-af", "ebur128", "-f", "null", "-"],
-                           capture_output=True, text=True).stderr
+                           capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
         mi = re.search(r"I:\s+(-?[\d.]+) LUFS", m[m.rfind("Summary:"):] if "Summary:" in m else "")
         gain = max(-20.0, min(20.0, -14.0 - float(mi.group(1)))) if mi else 0.0
         sh([FFMPEG, "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-c:v", "copy",
@@ -239,16 +239,16 @@ def main():
             "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-movflags", "+faststart", str(mp4)])
         post = dict(short.get("post") or {})
         if post:
-            rel = out_dir.relative_to(ROOT)
+            rel = out_dir.relative_to(ROOT).as_posix()   # forward slashes on every platform: the dashboard uses these as links
             post["video"] = f"{rel}/{stem[slug]}.mp4"; post["thumbnail"] = f"{rel}/{stem[slug]}.jpg"
         (out_dir / f"{stem[slug]}.json").write_text(json.dumps({
             "number": int(stem[slug].split("-")[0]),
             "file": str(mp4), "start": short["segments"][0]["s"], "end": short["segments"][-1]["e"], "layout": layout,
             "hook": short["title"].replace("|", " "), "title": short["title"].replace("|", " "),
             "segments": short["segments"], "source_title": spec.get("source_title"), "source_channel": spec.get("source_channel"),
-            "source_url": spec.get("source_url"), "post": post or None}, indent=1, ensure_ascii=False))
+            "source_url": spec.get("source_url"), "post": post or None}, indent=1, ensure_ascii=False), encoding="utf-8")
         print(f"{mp4} {total:.1f}s")
-    print("next: python3 check.py on each file, then sheet.py to look at it")
+    print(f"next: {common.PY} check.py on each file, then sheet.py to look at it")
 
 
 if __name__ == "__main__":

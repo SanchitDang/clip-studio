@@ -11,7 +11,7 @@ usage (run from the project root; <job> is jobs/<id>):
         sections.json (stream second -> offset in the joined file) and audio.wav replaced by the joined file's audio.
         Run it again with more ranges to add to what is already there.
 """
-import json, re, subprocess, sys
+import json, re, subprocess, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common
@@ -26,13 +26,13 @@ def is_url(s):
 def info(url, job):
     if not is_url(url):   # a local file: record what can be known so the spec has something to point at
         keep = {"id": Path(url).stem, "title": Path(url).stem, "duration": common.duration(url), "webpage_url": "", "local_file": str(Path(url).resolve())}
-        (job / "info.json").write_text(json.dumps(keep, indent=1))
+        (job / "info.json").write_text(json.dumps(keep, indent=1), encoding="utf-8")
         print(f"local file, {common.hms(keep['duration'])}. Ask the user for the creator and the original link; they go in the spec and the credit line.")
         return
     r = common.sh(["yt-dlp", "--no-warnings", "-J", "--no-playlist", url], text=True)
     d = json.loads(r.stdout)
     keep = {k: d.get(k) for k in ["id", "title", "channel", "uploader", "duration", "webpage_url", "upload_date", "chapters", "heatmap", "was_live"]}
-    (job / "info.json").write_text(json.dumps(keep, indent=1, ensure_ascii=False))
+    (job / "info.json").write_text(json.dumps(keep, indent=1, ensure_ascii=False), encoding="utf-8")
     print(f"{keep['title']} | {keep.get('channel') or keep.get('uploader')} | {common.hms(keep.get('duration') or 0)} | "
           f"chapters: {len(keep.get('chapters') or [])} | most-replayed data: {'yes' if keep.get('heatmap') else 'no'}")
 
@@ -55,7 +55,7 @@ def captions(url, job):
         if cue is None or not txt or txt == last:   # auto-captions repeat each line as it scrolls
             continue
         out.append(f"[{common.hms(cue)}] {txt}"); last = txt
-    (job / "captions.txt").write_text("\n".join(out) + "\n")
+    (job / "captions.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
     for f in tmp.glob("*"):
         f.unlink()
     tmp.rmdir()
@@ -96,10 +96,16 @@ def sections(src, job, ranges):
         if out.exists():
             continue
         if is_url(src):
-            x = subprocess.run(["yt-dlp", "-q", "--no-warnings", "-f", FMT, "--download-sections", f"*{a:g}-{b:g}", "--force-keyframes-at-cuts",
-                                "--merge-output-format", "mp4", "-o", str(out), src], capture_output=True, text=True)
+            for attempt in range(3):   # the video host now and then refuses a ranged request (HTTP 403); a second try usually works
+                x = subprocess.run(["yt-dlp", "-q", "--no-warnings", "-f", FMT, "--download-sections", f"*{a:g}-{b:g}", "--force-keyframes-at-cuts",
+                                    "--merge-output-format", "mp4", "-o", str(out), src], capture_output=True, text=True, encoding="utf-8", errors="replace")
+                if not x.returncode and out.exists():
+                    break
+                if out.exists():
+                    out.unlink()   # a piece from a failed run cannot be trusted
+                time.sleep(3 * (attempt + 1))
             if x.returncode or not out.exists():
-                print(f"FAILED {r}: {x.stderr[-200:]}"); continue
+                print(f"FAILED {r} after 3 tries (run the same command again to fetch only this piece): {x.stderr.strip()[-200:]}"); continue
         else:
             common.sh([ff, "-v", "error", "-y", "-ss", f"{a}", "-t", f"{b - a}", "-i", src, "-c:v", "libx264", "-crf", "18", "-preset", "fast", "-c:a", "aac", str(out)])
         print("got", out.name)
@@ -118,11 +124,11 @@ def sections(src, job, ranges):
                        "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "48000", "-ac", "2", str(n)])
         d = common.duration(n); a = int(p.stem.split("-")[1])
         table.append({"stream": a, "off": round(off, 3), "dur": round(d, 3)}); off += d
-        lst.append(f"file '{n}'\n")
-    (raw / "list.txt").write_text("".join(lst))
+        lst.append(f"file '{common.list_path(n)}'\n")
+    (raw / "list.txt").write_text("".join(lst), encoding="utf-8")
     joined = root / "media" / "raw" / f"{name}-sections.mp4"
     common.sh([ff, "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(raw / "list.txt"), "-c", "copy", str(joined)])
-    (job / "sections.json").write_text(json.dumps(table, indent=0))
+    (job / "sections.json").write_text(json.dumps(table, indent=0), encoding="utf-8")
     wav = job / "audio.wav"
     if wav.exists() and not (job / "full-stream.wav").exists() and common.duration(wav) > off + 60:
         wav.rename(job / "full-stream.wav")   # keep the whole stream's audio; audio.wav must match the render source

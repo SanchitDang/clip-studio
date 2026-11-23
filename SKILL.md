@@ -11,6 +11,18 @@ The design rests on one idea: **each short is described in a spec file, and the 
 
 Run every script from the project root (the folder that holds `jobs/` and `media/`). `S` below means this skill's `scripts/` folder.
 
+## macOS and Windows
+
+The scripts are the same on both. The commands below are written the macOS way; on Windows change three things:
+
+| | macOS | Windows (PowerShell) |
+|---|---|---|
+| Python | `python3` | `python` |
+| `S` | `~/.claude/skills/clip-studio/scripts` | `$S = "$env:USERPROFILE\.claude\skills\clip-studio\scripts"`, then `python "$S\env.py"` |
+| Long job in the background | `nohup python3 S/transcribe.py jobs/<id> > jobs/<id>/transcribe.log 2>&1 &` | ``Start-Process -WindowStyle Hidden cmd -ArgumentList "/c python `"$S\transcribe.py`" jobs\<id> > jobs\<id>\transcribe.log 2>&1"`` |
+
+Both background forms keep running after the terminal is closed, and either way you wait for `jobs/<id>/chunks/DONE`. Paths can be written with `/` or `\` on Windows. Inside `shorts.json` write a Windows path with forward slashes (`"C:/clips/media/raw/x.mp4"`) or doubled backslashes, because a single backslash is an escape in JSON. Read and write every project file as UTF-8: titles and post text contain emoji. On Windows with an NVIDIA card, a CUDA build of whisper.cpp transcribes on the GPU with no extra flags; video encoding stays on the CPU (libx264) on both systems.
+
 ## Layout of a project
 
 ```
@@ -26,7 +38,7 @@ If the project has a `CLAUDE.md`, `playbook.md` or similar, read it first. The o
 
 ### 0. Check the machine (first run only)
 
-`python3 S/env.py` — it must print `READY`. It names the fix for anything missing. The usual trap on macOS is that the default ffmpeg cannot burn in text; the scripts find `ffmpeg-full` on their own when it is installed.
+`python3 S/env.py` (Windows: `python "$S\env.py"`) — it must print `READY`. It names the fix for anything missing. The usual trap on macOS is that the default ffmpeg cannot burn in text; the scripts find `ffmpeg-full` on their own when it is installed. On Windows any full build works (the gyan.dev builds that winget, Chocolatey and Scoop install all include libass and freetype), and yt-dlp also needs `deno` on PATH to read YouTube properly.
 
 ### 1. Get the source ready
 
@@ -36,7 +48,13 @@ python3 S/fetch.py audio <url|file> jobs/<id>  # audio only: enough to find mome
 nohup python3 S/transcribe.py jobs/<id> > jobs/<id>/transcribe.log 2>&1 &   # long: wait for jobs/<id>/chunks/DONE
 ```
 
-Transcription runs at roughly 20x real time and resumes if interrupted. For anything over about half an hour start it in the background and wait for it; a short video takes seconds, so just run it directly.
+On Windows the last line is (PowerShell, from the project root; it survives closing the terminal):
+
+```
+Start-Process -WindowStyle Hidden cmd -ArgumentList "/c python `"$S\transcribe.py`" jobs\<id> > jobs\<id>\transcribe.log 2>&1"
+```
+
+Transcription runs at roughly 20x real time on an Apple Silicon Mac and about 45x on an RTX 3070 Ti with the CUDA build, and resumes if interrupted. For anything over about half an hour start it in the background and wait for it; a short video takes seconds, so just run it directly.
 
 **A local file** works the same way: `fetch.py info <file> jobs/<id>` and `fetch.py audio <file> jobs/<id>`, no download step, and its absolute path goes in the spec as `source`. Ask the user who made it and for the original link, since the file cannot tell you and the credit line needs both. `fetch.py captions` gets the platform's own captions in seconds when they exist; use them to start reading early, not for cut times.
 
@@ -106,7 +124,7 @@ python3 S/thumbs.py jobs/<id> [slug ...]              # needs jobs/<id>/thumbs.j
 python3 S/thumbs.py jobs/<id> --small                 # all thumbnails at phone size (120 px wide); read the strip
 ```
 
-Thumbnail text is three or four words that add to the title instead of repeating it; `thumbs.py` warns about long or repeated text, and the `--small` strip shows whether it still reads at the size people actually see it.
+The thumbnail carries the hook: five to eight words over three lines that make sense with no title under them (the title itself, or a tighter version), with the creator's name or the key phrase in yellow. When the source has a facecam, the inset shows the streamer's strongest expression from the clip (shouting, shocked, furious, laughing), found by sheeting the reaction at `--every 0.5`, not a neutral frame. With no face, the inset shows the on-screen detail that proves the hook. Choose the background frame from a sheet of candidates, never by default. Read `references/style.md` before writing `thumbs.json`; the `--small` strip shows whether it still reads at the size people actually see it.
 
 On the review sheet confirm: the hook is readable on the first frame and not running off the sides, the facecam box shows a face in every segment (for `zoom`: the subject stays inside the crop in every segment), captions are not over anything important, any blur covers what it should for the whole segment, and no frame is a menu or loading screen.
 

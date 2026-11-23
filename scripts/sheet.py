@@ -28,7 +28,7 @@ if __name__ == "__main__":
     out = opt("--out", str(d / (Path(video).stem + ("-grid" if "--grid" in a else "-sheet") + ".jpg")))
     if "--grid" in a:
         common.sh([ff, "-v", "error", "-y", "-ss", pos[0], "-i", video, "-frames:v", "1",
-                   "-vf", "drawgrid=w=100:h=100:t=1:c=red@0.6,drawtext=text='grid 100px':fontsize=24:fontcolor=yellow:box=1:boxcolor=black", out])
+                   "-vf", "drawgrid=w=100:h=100:t=1:c=red@0.6,drawtext=text='grid 100px':fontsize=24:fontcolor=yellow:box=1:boxcolor=black" + common.drawtext_font(), out])
     else:
         s = float(pos[0]) if pos else 0.0
         e = float(pos[1]) if len(pos) > 1 else common.duration(video)
@@ -36,7 +36,7 @@ if __name__ == "__main__":
         tall = any(st.get("height", 0) > st.get("width", 0) for st in common.probe(video).get("streams", []) if st.get("width"))
         n = max(1, int((e - s) / every) + 1); cols = min(6 if tall else 8, n); rows = (n + cols - 1) // cols
         scale = "324:-2" if tall else "400:-2"   # tall = a finished short: big enough to read the title box and captions
-        vf = (f"fps=1/{every},scale={scale},drawtext=text='%{{pts\\:hms\\:{s}}}':fontsize=20:fontcolor=yellow:box=1:boxcolor=black,"
+        vf = (f"fps=1/{every},scale={scale},drawtext=text='%{{pts\\:hms\\:{s}}}':fontsize=20:fontcolor=yellow:box=1:boxcolor=black{common.drawtext_font()},"
               f"tile={cols}x{rows}")
         common.sh([ff, "-v", "error", "-y", "-ss", f"{s}", "-t", f"{e - s}", "-i", video, "-vf", vf, "-frames:v", "1", out])
     print(out)
