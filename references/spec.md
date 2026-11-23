@@ -105,6 +105,7 @@ A list at `jobs/<id>/thumbs.json`, one entry per short.
 | `face` | The inset box: `{"t": seconds, "crop": [x, y, w, h] in source pixels, "w": output width (about 640), "pos": [x, y], "rot": radians}`. With a facecam, the streamer's strongest expression from the clip, cropped tight. With no facecam, the on-screen detail that proves the hook (a number card, the wanted stars), or leave it out. |
 | `badge` | Optional yellow badge text, for example `PART 4`. |
 | `sub` | Optional small outlined line near the bottom. |
+| `streaks` | `true` draws the orange and yellow diagonal lines under the text. Off by default; use them only as a divider between two pictures or two ideas. |
 | `text_y`, `badge_y`, `badge_size` | Optional position and size overrides. |
 
 For `game.x`: the frame is scaled to 1920 high, so a 16:9 source becomes 3413 wide and `x` runs from 0 to 2333. To put a source pixel column at the left edge, `x` = that column x 1920 / source height (x 1.778 for 1080p, x 2.667 for 720p). This is a different scale from a segment's zoom `x`. Render, look at the image, adjust.

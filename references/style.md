@@ -14,7 +14,8 @@ If the project has a channel already, look at its existing thumbnails first (ask
 - **Five to eight words over three lines**, two to four words a line, nine words at most. `thumbs.py` sizes the text to the longest line, so keep the lines close to the same length and none longer than about 17 characters. It warns under three words, over nine, and over three lines.
 - **One part in yellow** (`*word*`): the creator's name when the clip is about what they did, otherwise the key phrase ("*STOP DRIVING*", "*AUTOSAVE* LOST"). Never the whole text.
 - State what happens, with the concrete detail: a name, a number, an object. "ROBBERIES PAY UP TO $200,000" beats "BIG MONEY". It must be true of the clip.
-- Very large condensed italic capitals, white with a thick black outline, tilted a few degrees upward, at the top of the frame, with orange and yellow diagonal streaks under them. All of that is automatic.
+- Very large condensed italic capitals, white with a thick black outline, tilted a few degrees upward, at the top of the frame. All of that is automatic.
+- **No lines across the picture by default.** The orange and yellow diagonal streaks are a divider, not decoration: over a single frame they cut the picture in two for no reason and look cheap. Turn them on (`"streaks": true`) only when there is something to separate, such as a thumbnail that joins two different pictures or sets two things against each other ("GTA V vs GTA VI").
 - A yellow badge for list and series tags ("TOP 5", "PART 4").
 
 ### 2. The face: the streamer's best expression

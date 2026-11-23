@@ -1,8 +1,8 @@
 """Cover images: game frame + hook text, plus the streamer's reaction when thumbs.json gives a "face".
 usage: python3 thumbs.py <job> [slug ...]
 
-Reads <job>/thumbs.json: one entry per short. Bold look: huge italic outlined capitals tilted upward, orange and
-yellow streaks, optional yellow badge. See references/style.md."""
+Reads <job>/thumbs.json: one entry per short. Bold look: huge italic outlined capitals tilted upward, optional yellow
+badge, and orange and yellow streaks only when an entry asks for them ("streaks": true). See references/style.md."""
 import json, os, subprocess, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
@@ -39,7 +39,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 %(events)s
 """
 # Bold look (playbook "Thumbnail style", reference/thumbnail-style-bold.png): italic outlined capitals tilted upward,
-# orange/yellow diagonal streaks behind them, optional yellow badge ("badge") and small line under it ("sub").
+# optional yellow badge ("badge") and small line under it ("sub"). The orange/yellow diagonal streaks are off unless
+# an entry sets "streaks": true: they are a divider, for a thumbnail that joins two pictures or two ideas.
 
 
 def streak(y, colour, h, x0=-40, x1=1120, rise=78):
@@ -87,9 +88,9 @@ for t in T:
     size = t.get("size", 150); longest = max(len(ln.replace("*", "")) for ln in raw)
     size = min(250, int(960 / (longest * 0.43)))  # as large as the longest line allows; the json "size" is no longer used  # as large as the longest line allows
     y = t.get("text_y", 150); below = y + int(len(raw) * size * 1.12) + 70
-    ev = [streak(below, "&H000A6CFF&", 30), streak(below + 40, "&H0000E5FF&", 12),
+    ev = ([streak(below, "&H000A6CFF&", 30), streak(below + 40, "&H0000E5FF&", 12)] if t.get("streaks") else []) + [
           f"Dialogue: 1,0:00:00.00,0:00:10.00,Hook,,0,0,0,,{chr(92)}N".replace(chr(92) + "N", "") + "\\N".join(lines)]
-    by = t.get("badge_y", below + 70)  # badge sits under the streaks, clear of the face box
+    by = t.get("badge_y", below + 70)  # badge sits under the text (and the streaks, when on), clear of the face box
     if badge:
         ev.append(f"Dialogue: 2,0:00:00.00,0:00:10.00,Badge,,0,0,0,,{badge}")
     if t.get("sub"):
