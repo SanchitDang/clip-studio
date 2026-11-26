@@ -15,6 +15,7 @@ One file per source video, at `jobs/<id>/shorts.json`. The job folder must also 
 | `layout` | Default layout for every short: `split`, `full` or `zoom`. Set `zoom` here for a source with no facecam. |
 | `lang` | Whisper language code for captions. Default `en`. |
 | `progress` | `false` turns off the progress bar for the whole file. Default on. |
+| `voice` | Voiceover settings for every short: `{"name": "am_michael", "speed": 1.1, "gain": 4, "duck": 12}`. `name` is a Kokoro voice (`voice.py --voices`), `gain` is dB added to the narration, `duck` is how hard the game audio is pushed down under it (compressor ratio). A short or a segment can override any of them with its own `voice`. |
 | `note` | Free text for whoever reads the file next, for example how a joined source was built. |
 | `shorts` | The list of shorts. Their order sets the number prefix of the output files, so add new shorts at the end. |
 
@@ -42,6 +43,10 @@ One file per source video, at `jobs/<id>/shorts.json`. The job folder must also 
 | `x` | `zoom` layout only: left edge of the 1080-wide crop in the frame scaled to 960 high. Leave out to centre. To put a source pixel column at the left edge, `x` = that column x 960 / source height (x 0.889 for a 1080p source, x 1.333 for 720p). The crop shows 1080 scaled pixels, which is 1215 source pixels of a 1080p frame or 810 of a 720p frame. |
 | `fix` | Caption corrections: `{"heard": "said"}`. Keys are lowercase with `.,!?` stripped. An empty string drops the word. A key changes every occurrence in the segment, so to fix one of two identical words edit the cached word file instead. |
 | `nocap` | Ranges with no captions, in segment seconds: `[[2.0, 5.5]]`. |
+| `vo` | Our own narration for this segment, spoken by a local text-to-speech model (`voice.py`). Its words become the captions, timed from the generated audio, and the game audio ducks under it. The renderer warns when the line runs past the segment end. |
+| `vo_say` | Optional spelling for the voice when the caption should read differently: `"vo": "... GTA 6 ..."` with `"vo_say": "... G T A six ..."`, or `K9` said as `K nine`. |
+| `vo_at` | Seconds into the segment where the narration starts. Default 0. Use it to land a line on the moment it describes. |
+| `vo_keep_caps` | `true` keeps the game's own captions before and after the narration (dialogue that plays once the voice stops). Off by default, so only the narration is captioned. |
 | `blur` | Blur boxes in source pixels: `[x, y, w, h]` for the whole segment, or `[x, y, w, h, t0, t1]` for part of it (segment seconds). |
 
 ### Layouts

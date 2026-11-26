@@ -118,6 +118,7 @@ On Windows use `python` in place of `python3`, and set `S` once per PowerShell w
 |---|---|
 | `python3 S/env.py` | Checks the tools are installed |
 | `python3 S/render.py jobs/<id>/shorts.json [slug]` | Renders every short in that file, or just the named one |
+| `python3 S/voice.py "text" [--voice am_michael]` | Speaks a voiceover line with the local Kokoro model so you can hear it before rendering; segments with a `vo` line get narration, captions and ducked game audio |
 | `python3 S/thumbs.py jobs/<id> [slug]` | Makes thumbnails: the hook in three lines, with the streamer's face or a key detail in the inset |
 | `python3 S/thumbs.py jobs/<id> --small` | Shows all thumbnails at phone size |
 | `python3 S/check.py media/<folder>/<file>.mp4` | Runs the quality check on one short |
