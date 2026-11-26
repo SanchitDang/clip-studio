@@ -234,6 +234,15 @@ def main():
                            capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
         mi = re.search(r"I:\s+(-?[\d.]+) LUFS", m[m.rfind("Summary:"):] if "Summary:" in m else "")
         gain = max(-20.0, min(20.0, -14.0 - float(mi.group(1)))) if mi else 0.0
+        # The limiter takes the tops off loud moments, so a very dynamic clip (shouting over quiet talk) still lands a
+        # couple of LU low. Measure once more through the same gain and limiter and add back what the limiter took.
+        if mi:
+            m2 = subprocess.run([FFMPEG, "-hide_banner", "-nostats", "-f", "concat", "-safe", "0", "-i", str(lst), "-vn", "-af",
+                                 f"volume={gain:.2f}dB,alimiter=limit=0.79:level=false:attack=3:release=60,ebur128", "-f", "null", "-"],
+                                capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
+            mi2 = re.search(r"I:\s+(-?[\d.]+) LUFS", m2[m2.rfind("Summary:"):] if "Summary:" in m2 else "")
+            if mi2:
+                gain += max(0.0, min(6.0, -14.0 - float(mi2.group(1))))
         sh([FFMPEG, "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-c:v", "copy",
             "-af", f"volume={gain:.2f}dB,alimiter=limit=0.79:level=false:attack=3:release=60",
             "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-movflags", "+faststart", str(mp4)])

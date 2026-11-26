@@ -113,7 +113,7 @@ The render log prints the full caption text of every segment. Read it against wh
 
 A source with no facecam needs `"layout": "zoom"`; the default `split` layout stops with an error when there is no `cam` box, because guessing one gives a garbage crop.
 
-Writing the words on screen and in the post: `references/picking.md` covers hooks, titles and post text. The short version: the title box is the hook and must make sense to someone who has never seen the stream; 26 characters a line at most; promise only what the clip shows. Write at least eight candidate titles per short, score them (curiosity, specificity, emotion, each 0 to 3), and use one that scores 7 or more.
+Writing the words on screen and in the post: `references/picking.md` covers hooks, titles and post text. The short version: the title box is the hook and must make sense to someone who has never seen the stream; 26 characters a line at most; promise only what the clip shows. Write at least eight candidate titles per short, score them (curiosity, specificity, emotion, each 0 to 3), and use one that scores 7 or more. When the clip has one clear emotion (rage, crying, shock, a brutal fail), end the YouTube title with one matching emoji (😡 😭 😱 💀); the table in `picking.md` has the list.
 
 ### 5. Check, look, thumbnail
 
