@@ -9,12 +9,13 @@ Output: media/<folder>/<n>-<slug>.mp4 and .json, numbered in spec order. See ref
 What the renderer does for you: persistent title box, per-segment label, facecam above the game ("split"), whole frame
 over a blurred copy ("full") or a centre crop ("zoom"), word-by-word captions timed from a fresh transcription of each
 segment, swears masked on screen, slurs masked on screen and silenced in the audio, optional blur boxes, a progress bar, short audio fades at
-every join, and loudness set to -14 LUFS.
+every join, optional voiceover (our own narration from a local text-to-speech model, see voice.py) with the game ducked
+under it, and loudness set to -14 LUFS.
 """
 import json, re, subprocess, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import common
+import common, voice
 from common import clean, esc, ts, sh, SLURS as _SLURS
 
 FFMPEG = common.ffmpeg()
@@ -206,6 +207,22 @@ def main():
             fix = seg.get("fix", {})  # whisper mishearings: {"heard": "said"}; "" drops the word
             words = [dict(w, w=fix.get(w["w"].strip(".,!?").lower(), w["w"])) for w in words]
             words = [w for w in words if w["w"] and not any(a <= w["s"] < b for a, b in seg.get("nocap", []))]
+            mutes = [(max(0, w["s"] - 0.08), w["e"] + 0.12) for w in words if _SLURS.search(w["w"])]
+            vo = None
+            if seg.get("vo"):  # our own narration over this segment; its words replace the game's captions
+                vcfg = dict(spec.get("voice") or {}, **(short.get("voice") or {}), **(seg.get("voice") or {}))
+                vwav, vdur, vwords = voice.make(seg["vo"], vcfg, work, seg.get("vo_say"))
+                at = float(seg.get("vo_at", 0.0))
+                if at + vdur > dur + 0.05:
+                    print(f"  WARNING {slug} segment {i + 1}: voiceover is {vdur:.1f}s from {at:.1f}s but the segment is {dur:.1f}s; "
+                          f"lengthen the segment or shorten the line, or the narration is cut off")
+                vo = (vwav, at, vdur, vcfg)
+                vw = [dict(w, s=w["s"] + at, e=w["e"] + at) for w in vwords]
+                if seg.get("vo_keep_caps"):  # keep game lines that fall outside the narration
+                    # whisper often stamps the first word after a pause too early; start such words after the narration
+                    end = at + vdur
+                    vw += [w for w in words if w["e"] <= at] + [dict(w, s=max(w["s"], end + 0.05)) for w in words if w["e"] > end + 0.15]
+                words = sorted(vw, key=lambda w: w["s"])
             ass = work / f"{slug}_{i}.ass"
             ass.write_text(build_ass(words, dur, short["title"], seg.get("label", ""), seg.get("layout", layout), i == 0, bar), encoding="utf-8")
             lay = seg.get("layout", layout)
@@ -214,16 +231,27 @@ def main():
                 sys.exit(f"{slug} segment {i + 1}: the split layout needs a facecam box. Set \"cam\": [x, y, w, h] "
                          f"(read it off `sheet.py <video> <t> --grid`), or use \"layout\": \"zoom\" for a source with no facecam.")
             cy = (0 if cam else cam_y(src, s + dur / 2)) if lay == "split" else seg.get("x") if lay == "zoom" else 0
-            mutes = [(max(0, w["s"] - 0.08), w["e"] + 0.12) for w in words if _SLURS.search(w["w"])]
             af = ",".join(f"volume=enable='between(t,{a:.2f},{b:.2f})':volume=0" for a, b in mutes) or "anull"
-            af += f",afade=t=in:d=0.04,afade=t=out:st={dur - 0.05:.2f}:d=0.05"
+            fades = f"afade=t=in:d=0.04,afade=t=out:st={dur - 0.05:.2f}:d=0.05"
             part = work / f"{slug}_{i}.mp4"
-            sh([FFMPEG, "-y", "-v", "error", "-ss", f"{s:.2f}", "-t", f"{dur:.2f}", "-i", src,
-                "-filter_complex", vfilter(lay, cy, ass, cam, seg.get("blur")), "-map", "[vo]", "-map", "0:a", "-af", af,
+            vf = vfilter(lay, cy, ass, cam, seg.get("blur"))
+            if vo:  # game audio ducks under the narration (sidechain), then the two are mixed
+                vwav, at, vdur, vcfg = vo
+                ms = int(at * 1000); gain = float(vcfg.get("gain", 4.0)); duck = float(vcfg.get("duck", 12))
+                vf += (f";[0:a]aresample=48000,aformat=channel_layouts=stereo,{af}[ga];"
+                       f"[1:a]aresample=48000,aformat=channel_layouts=stereo,volume={gain}dB,adelay={ms}:all=1,apad,asplit=2[v1][v2];"
+                       f"[ga][v1]sidechaincompress=threshold=0.01:ratio={duck}:attack=20:release=400[gd];"
+                       f"[gd][v2]amix=inputs=2:duration=first:normalize=0,{fades}[ao]")
+                ins, amap = ["-i", str(vwav)], ["-map", "[ao]"]
+            else:
+                ins, amap = [], ["-map", "0:a", "-af", f"{af},{fades}"]
+            sh([FFMPEG, "-y", "-v", "error", "-ss", f"{s:.2f}", "-t", f"{dur:.2f}", "-i", src, *ins,
+                "-filter_complex", vf, "-map", "[vo]", *amap, "-t", f"{dur:.2f}",
                 "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", "-r", "30",
                 "-video_track_timescale", "30000", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", str(part)])
             parts.append(part); total += dur
             where = f"zoom x={'centre' if cy is None else cy}" if lay == "zoom" else lay
+            where += f" voiceover {vo[2]:.1f}s at {vo[1]:.1f}s" if vo else ""
             print(f"  {slug} part {i + 1}/{len(short['segments'])} {dur:.1f}s {where} silenced={len(mutes)}\n      captions: {' '.join(w['w'] for w in words) or '(none)'}")
         lst = work / f"{slug}.txt"
         lst.write_text("".join(f"file '{common.list_path(p)}'\n" for p in parts), encoding="utf-8")
