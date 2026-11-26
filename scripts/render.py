@@ -22,6 +22,7 @@ FFMPEG = common.ffmpeg()
 MODEL = common.whisper_model()
 ROOT = None  # set from the spec path: jobs/<id>/shorts.json -> the project root
 W, H = 1080, 1920
+PRONOUNS = re.compile(r"\b(he|she|they|him|her|his|hers|their|them|he's|she's|they're|himself|herself|themselves)\b", re.I)
 CAM_W, CAM_H = 260, 146          # webcam box in the 1280x720 source, flush left
 LAY = {  # y positions per layout
     "split": {"label": 752, "cap": 1500},
@@ -197,6 +198,11 @@ def main():
         for ln in short["title"].split("|"):
             if len(ln) > 28:
                 print(f"  WARNING {slug}: title line is {len(ln)} characters and will run off the frame (the box does not wrap; keep each line to 26): {ln!r}")
+        yt = ((short.get("post") or {}).get("youtube") or {}).get("title", "")
+        for where, txt in (("title box", short["title"]), ("YouTube title", yt)):
+            pro = sorted(set(m.lower() for m in PRONOUNS.findall(txt.replace("|", " "))))
+            if pro:
+                print(f"  WARNING {slug}: {', '.join(pro)} in the {where}; name the person instead (it is read on its own): {txt!r}")
         parts, total = [], 0.0
         whole = sum(g["e"] - g["s"] for g in short["segments"]); done = 0.0
         show_bar = short.get("progress", spec.get("progress", True))
