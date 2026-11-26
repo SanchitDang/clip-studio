@@ -80,12 +80,25 @@ When you hand shorts over, give the chosen title and the one or two best alterna
 Write all three; they are different audiences and different limits.
 
 - **YouTube.** Title under 100 characters (under 60 reads best), topic in the first three words. Description of one or two sentences that add something the title does not, then the credit line, then three or four hashtags ending in `#Shorts`.
+- **Emoji at the end of the YouTube title.** When the clip has one clear emotion, end the YouTube title with one emoji for it, after a space. Pick from this table, and leave the emoji off when the feeling is mixed or flat (a calm review or an explainer):
+
+  | The clip feels like | Emoji | Example title |
+  |---|---|---|
+  | Rage, rage bait, something unfair | 😡 or 🤬 | Lacy beat GTA 6 after 90 hours and the game never autosaved 😡 |
+  | Devastated, crying, a loss | 😭 | Lacy beat GTA 6 after 90 hours and the game never autosaved 😭 |
+  | A brutal fail, "I'm dead" | 💀 | He parked his car right on top of the loot bags 💀 |
+  | Shock or disbelief | 😱 | The game shot him even though he pressed TAKE DEAL 😱 |
+  | Laughing hard | 😂 | |
+  | Embarrassed or awkward | 😳 | |
+  | Delusional or cocky | 🤡 | |
+
+  Write the title so its words already carry the feeling ("never autosaved", "still broke"), so the emoji confirms the feeling and does not invent it. Use one emoji only, never one that changes the meaning, and none in the on-screen title box. Check that the title still fits in 100 characters with the emoji included.
 - **Instagram.** The first line must stand alone, since it is all most people see. A quoted line from the clip works well. End with a question that invites a comment when there is a natural one. Credit line, then three to five lowercase hashtags.
 - **TikTok.** One short line of 5 to 10 words in a casual voice, with the subject in the first three words (TikTok search reads them), then the credit line and three or four hashtags.
 
 Write the Instagram line for someone sending it to a friend ("this is you driving"), since sends count for more there than likes.
 
-One emoji at most per caption. No `#fyp` or `#viral`. Nothing the video does not show. Put `SPOILER` at the start for story footage, and keep the spoiler itself out of the title.
+One emoji at most per caption, not counting the `🎥` in the credit line; the YouTube title's emotion emoji is separate from this. No `#fyp` or `#viral`. Nothing the video does not show. Put `SPOILER` at the start for story footage, and keep the spoiler itself out of the title.
 
 Credit line format: `🎥 @handle` (one per creator for multi-streamer shorts). If you have not confirmed a handle, say so at handover.
 
