@@ -3,7 +3,7 @@ usage: python3 thumbs.py <job> [slug ...]
 
 Reads <job>/thumbs.json: one entry per short. Bold look: huge italic outlined capitals tilted upward, optional yellow
 badge, and orange and yellow streaks only when an entry asks for them ("streaks": true). See references/style.md."""
-import json, os, subprocess, sys
+import json, os, re, subprocess, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -76,6 +76,9 @@ for t in T:
         print(f"  WARNING {t['slug']}: only {_n} word(s) on the thumbnail; it should state the hook on its own, like the title does")
     if len(t["text"].split("|")) > 3:
         print(f"  WARNING {t['slug']}: more than three lines of text; it will cover the picture")
+    _pro = re.findall(r"\b(he|she|they|him|her|his|hers|their|them|he's|she's|they're|himself|herself|themselves)\b", _txt.lower())
+    if _pro:
+        print(f"  WARNING {t['slug']}: {', '.join(sorted(set(_pro)))} on the thumbnail; name the person instead (it is seen without the title)")
     raw = t["text"].split("|"); badge = t.get("badge")
     if not badge and len(raw) > 1 and raw[0].replace("*", "").strip().upper().startswith("TOP "):
         badge, raw = raw[0].replace("*", "").strip(), raw[1:]  # "TOP 5" on the first line becomes the badge

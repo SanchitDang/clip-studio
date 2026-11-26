@@ -69,6 +69,7 @@ Things that raise a score honestly:
 - A specific number beats a round one, and a real detail beats an adjective. "Everybody Peanut robs has exactly six dollars" beats "Peanut's funny robbery".
 - A negative or a reversal reads stronger than praise, when it is true of the clip: "can't", "wrong", "did not", "the owner was right there".
 - Front-load the subject. The first three words should say who and what.
+- **Name people; never write he, she, they, him, her, his or their** in the title box, the YouTube title or the thumbnail. Each is read on its own, so a pronoun points at nobody: "He beat GTA 6" says nothing, "Lacy beat GTA 6" says who. Use the streamer's name, the character's ("Mandy", "Jason"), or a group by name ("Dylan's crew", "chat"). When a sentence would need the same name twice, rewrite it ("Chat rated Lacy 2/10. Lacy's own rating: 9.5") rather than fall back on a pronoun. Post descriptions and captions, which sit under the title, may use pronouns once the name has been said.
 - For YouTube, longer specific titles are reported to break out more often than very short ones, so do not trim a good 70-character title to 40 for the sake of it. The title box on screen has its own limit (26 characters a line); the YouTube title can be a longer version of it.
 
 The same title must be true of the clip. Score honesty first: a title that wins on curiosity by promising something the clip does not show is a 0.
