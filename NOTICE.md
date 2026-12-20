@@ -1,6 +1,7 @@
 # Notices
 
-Clip studio's scripts were written for the JustGamingTM project and are the owner's to use and change.
+Clip studio was made for running YouTube Shorts, Instagram Reels and TikTok channels. Its own code is released under the
+MIT License (see `LICENSE`).
 
 Two small parts follow the GTA 6 Clip Desk plugin (`gtavi-claudecode`) by Bodila51, used under the MIT License: the
 word lists for masking swears and slurs in `scripts/common.py`, and the list of banned terms in `scripts/check.py`.
