@@ -2,7 +2,7 @@
 
 A Claude Code skill that turns long videos and streams into finished vertical shorts for YouTube Shorts, Instagram Reels and TikTok. Everything runs on your own computer with free tools. Nothing is uploaded for you.
 
-It was built for gaming streams with a facecam, and works for any video where someone is talking.
+It works with any long video where someone is talking: gaming and IRL streams, podcasts, interviews, webinars and talks. Facecam layouts are built in for streams that have one.
 
 ## What you get for each short
 
