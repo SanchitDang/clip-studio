@@ -162,6 +162,7 @@ The server only listens on your own computer, only writes to `dashboard/`, and n
 | `references/sources.md` | Which ideas came from which other tool, and what was left out |
 | `scripts/` | The scripts described above, plus `common.py`, which they share |
 | `assets/dashboard.html` | The dashboard page, copied into each project |
+| `LICENSE` | MIT License |
 | `NOTICE.md` | Credits and licence notes |
 
 ## Rules it follows by default
@@ -185,6 +186,6 @@ Your own rules file can change any of these.
 
 ## Where it came from
 
-Clip studio combines the pipeline built for the JustGamingTM page with the best ideas from four other clipping and writing tools: `gta6-clipper`, the `clips` and `short-editing` skills, `Youtube-clipper-skill` and `create-viral-content`. Only ideas were taken from those; the scripts are our own, apart from two small word lists from the GTA 6 Clip Desk plugin. `references/sources.md` has the full list and `NOTICE.md` the credits.
+Clip studio combines the pipeline built for running YouTube Shorts, Instagram Reels and TikTok channels with the best ideas from four other clipping and writing tools: `gta6-clipper`, the `clips` and `short-editing` skills, `Youtube-clipper-skill` and `create-viral-content`. Only ideas were taken from those; the scripts are our own, apart from two small word lists from the GTA 6 Clip Desk plugin. `references/sources.md` has the full list and `NOTICE.md` the credits.
 
 It has been tested on one short video so far, by a fresh Claude session using only these instructions. It has not yet been run start to finish on a new long stream. The Windows port was tested the same way, on one short video, on Windows 11 with an RTX 3070 Ti.
